@@ -24,7 +24,6 @@ export async function loader() {
     urlEntry({ loc: `${ORIGIN}/` }),
     urlEntry({ loc: `${ORIGIN}/about` }),
     urlEntry({ loc: `${ORIGIN}/resume` }),
-    urlEntry({ loc: `${ORIGIN}/projects` }),
     urlEntry({ loc: `${ORIGIN}/contact` }),
     urlEntry({ loc: `${ORIGIN}/blog` }),
     ...posts.map(post =>

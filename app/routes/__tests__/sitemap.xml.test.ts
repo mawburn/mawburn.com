@@ -42,7 +42,6 @@ describe('Sitemap XML Route', () => {
 
     expect(xml).toContain('<loc>https://mawburn.com/</loc>')
     expect(xml).toContain('<loc>https://mawburn.com/resume</loc>')
-    expect(xml).toContain('<loc>https://mawburn.com/projects</loc>')
     expect(xml).toContain('<loc>https://mawburn.com/blog</loc>')
     expect(xml).toContain('<loc>https://mawburn.com/blog/test-post-1</loc>')
     expect(xml).toContain('<lastmod>2025-01-01T00:00:00.000Z</lastmod>')

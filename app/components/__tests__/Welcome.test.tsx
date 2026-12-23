@@ -100,7 +100,6 @@ describe('Welcome component', () => {
     expect(buttons.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Read my blog', '/blog'],
       ['Résumé', '/resume'],
-      ['Side projects', '/projects'],
       ['Get in touch', '/contact'],
     ])
   })

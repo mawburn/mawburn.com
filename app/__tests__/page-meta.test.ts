@@ -4,7 +4,6 @@ import { links as aboutLinks, meta as aboutMeta } from '~/routes/about'
 import { links as blogLinks, meta as blogMeta } from '~/routes/blog'
 import { links as contactLinks, meta as contactMeta } from '~/routes/contact'
 import { links as homeLinks, meta as homeMeta } from '~/routes/home'
-import { links as projectsLinks, meta as projectsMeta } from '~/routes/projects'
 import { links as resumeLinks, meta as resumeMeta } from '~/routes/resume'
 
 type Tag = Record<string, string>
@@ -24,13 +23,6 @@ const pages = [
     meta: contactMeta,
     links: contactLinks,
     canonical: 'https://mawburn.com/contact',
-  },
-  {
-    name: 'projects',
-    path: '/projects',
-    meta: projectsMeta,
-    links: projectsLinks,
-    canonical: 'https://mawburn.com/projects',
   },
   {
     name: 'resume',

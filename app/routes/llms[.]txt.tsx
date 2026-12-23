@@ -14,7 +14,6 @@ const staticLlmsTextStart = `# Matt Burnett
 - [Contact](${baseUrl}/contact): Email, LinkedIn, GitHub, Instagram, Bluesky, and Reddit.
 - [Resume](${baseUrl}/resume): Professional experience, technical skills, selected projects, and career background.
 - [Resume — Markdown](${baseUrl}/resume.md): Machine-readable version of the professional resume.
-- [Side projects](${baseUrl}/projects): In progress; code is on GitHub.
 - [LinkedIn](https://www.linkedin.com/in/burnettmatt/)
 - [GitHub](https://github.com/mawburn)
 

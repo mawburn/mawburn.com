@@ -20,15 +20,7 @@ describe('routes', () => {
 
     const inLayout = layouts[0].children!.map(route => route.path ?? 'index')
     expect(inLayout).toEqual(
-      expect.arrayContaining([
-        'index',
-        'about',
-        'contact',
-        'resume',
-        'projects',
-        'blog',
-        'blog/:slug',
-      ])
+      expect.arrayContaining(['index', 'about', 'contact', 'resume', 'blog', 'blog/:slug'])
     )
     for (const resource of [
       'weather.json',
@@ -116,8 +108,8 @@ describe('routes', () => {
     )
   })
 
-  it('has exactly 16 routes', () => {
-    expect(routes).toHaveLength(16)
+  it('has exactly 15 routes', () => {
+    expect(routes).toHaveLength(15)
   })
 
   describe('Edge cases', () => {

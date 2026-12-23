@@ -17,7 +17,6 @@ export type RecentPost = Pick<
 const callsToAction = [
   { to: '/blog', label: 'Read my blog' },
   { to: '/resume', label: 'Résumé' },
-  { to: '/projects', label: 'Side projects' },
   { to: '/contact', label: 'Get in touch' },
 ] as const
 
@@ -75,7 +74,7 @@ export function Welcome({ recentPosts, contributions }: WelcomeProps) {
           </div>
           <ul className="mt-[clamp(24px,2.4vw,40px)] grid grid-cols-2 gap-3 cols:flex cols:gap-4">
             {callsToAction.map(cta => (
-              <li key={cta.to}>
+              <li key={cta.to} className="max-cols:first:col-span-2">
                 <Link
                   to={cta.to}
                   prefetch="intent"

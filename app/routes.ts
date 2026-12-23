@@ -6,7 +6,6 @@ export default [
     route('about', 'routes/about.tsx'),
     route('contact', 'routes/contact.tsx'),
     route('resume', 'routes/resume.tsx'),
-    route('projects', 'routes/projects.tsx'),
     route('blog', 'routes/blog.tsx'),
     route('blog/:slug', 'routes/blog.post.tsx'),
   ]),

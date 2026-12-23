@@ -81,7 +81,7 @@ The GitHub activity graph on the home page is read on the server from GitHub's p
 app/
 ├── layouts/site.tsx    # Shared frame (SiteFrame) around page routes
 ├── components/         # ForestScene, SiteFrame, PageHeader, PageSection, BlogShell, Navigation, Footer, ...
-├── routes/             # home, about, contact, resume, projects, blog, blog.post + sitemap/rss/robots/llms/weather resources
+├── routes/             # home, about, contact, resume, blog, blog.post + sitemap/rss/robots/llms/weather resources
 ├── utils/              # blog-config, cache policies, seo (pageMeta/canonicalLink), structuredData
 └── __tests__/          # test suite
 scripts/                # new-post, validate-posts, og-image, portrait, ridges/ (plain Node ESM)
