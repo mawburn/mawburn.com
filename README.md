@@ -45,7 +45,8 @@ pnpm validate-posts                                      # frontmatter, filename
 
 Frontmatter: `title`, `date` (`'YYYY-MM-DD HH:mm'`, must match the filename), `excerpt` (becomes the meta description, 50–160 chars ideal), `category` (exactly one id from `content/blog/categories.json`; drives the filter buttons on `/blog`), `tags`, optional `image` and `updated`. Other commands:
 
-- `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-default.webp`.
+- `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-sunrise.webp`.
+- `node scripts/favicon.mjs` redraws the site icon (`favicon.svg` and `favicon.ico`).
 - Posts are bundled at build time, so publishing means committing and deploying (`pnpm deploy`).
 
 New posts appear automatically in the blog list, home page "Recent writing", `sitemap.xml`, `rss.xml` and `llms.txt`.
@@ -86,5 +87,5 @@ app/
 └── __tests__/          # test suite
 scripts/                # new-post, validate-posts, og-image, portrait, ridges/ (plain Node ESM)
 content/blog/           # Markdown posts with frontmatter
-public/images/          # Post images, og-default.webp, portrait, ridges/ (WebP)
+public/images/          # Post images, og-sunrise.webp, portrait, ridges/ (WebP)
 ```
