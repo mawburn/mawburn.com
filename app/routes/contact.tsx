@@ -1,4 +1,3 @@
-import { BranchHeader } from '~/components/BranchHeader'
 import {
   Bluesky,
   EmailIcon,
@@ -7,6 +6,7 @@ import {
   LinkedIn,
   RedditIcon,
 } from '~/components/icons'
+import { PageHeader } from '~/components/PageHeader'
 import { PortlandTime } from '~/components/PortlandTime'
 import { resumeProfile } from '~/data/resume'
 import { cachePolicies, routeCacheHeaders } from '~/utils/cache'
@@ -35,61 +35,43 @@ const channels = [
     label: 'Email',
     Icon: EmailIcon,
     value: resumeProfile.email,
-    note: 'Direct inbox',
     href: `mailto:${resumeProfile.email}`,
     external: false,
-    hover: 'hover:border-moss-bright',
-    labelColor: 'text-moss-bright',
   },
   {
     label: 'LinkedIn',
     Icon: LinkedIn,
     value: 'in/burnettmatt',
-    note: 'Professional profile',
     href: 'https://www.linkedin.com/in/burnettmatt/',
     external: true,
-    hover: 'hover:border-mist-fog',
-    labelColor: 'text-mist-light',
   },
   {
     label: 'GitHub',
     Icon: GitHubIcon,
     value: 'mawburn',
-    note: 'Code & projects',
     href: 'https://github.com/mawburn',
     external: true,
-    hover: 'hover:border-moss-bright',
-    labelColor: 'text-text-muted',
   },
   {
     label: 'Bluesky',
     Icon: Bluesky,
     value: '@mawburn.com',
-    note: 'Posts & short notes',
     href: 'https://bsky.app/profile/mawburn.com',
     external: true,
-    hover: 'hover:border-mist-fog',
-    labelColor: 'text-mist-light',
   },
   {
     label: 'Reddit',
     Icon: RedditIcon,
     value: 'u/_mawburn',
-    note: 'Reddit profile',
     href: 'https://www.reddit.com/user/_mawburn',
     external: true,
-    hover: 'hover:border-[#FF4500]',
-    labelColor: 'text-[#ff7a45]',
   },
   {
     label: 'Instagram',
     Icon: InstagramIcon,
     value: '@_mawburn',
-    note: 'Photos',
     href: 'https://www.instagram.com/_mawburn',
     external: true,
-    hover: 'hover:border-mist-fog',
-    labelColor: 'text-mist-light',
   },
 ] as const
 
@@ -105,60 +87,46 @@ export default function Contact() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
-      <BranchHeader
-        eyebrow="Portland, Oregon · Senior / Staff Software Engineer"
-        title="Get in touch"
-      >
-        <p className="max-w-xl text-base leading-relaxed text-text-muted">
-          I&rsquo;m always glad to talk with other engineers and engineering leads. Whether you have
-          a role in mind or just want to chat about tech or game systems, feel free to reach out.
-        </p>
-      </BranchHeader>
+      <div className="wrap space-y-[clamp(3rem,5vw,4.5rem)] pb-8 pt-top">
+        <PageHeader title="Get in touch">
+          <p>
+            I&rsquo;m always glad to talk with other engineers and engineering leads. Whether you
+            have a role in mind or just want to chat about tech or game systems, feel free to reach
+            out.
+          </p>
+        </PageHeader>
 
-      <div className="mx-auto w-full max-w-[880px] flex-1 space-y-8 px-6 py-10">
-        <section aria-labelledby="channels">
+        <section aria-labelledby="channels" className="page-grid">
           <h2 id="channels" className="sr-only">
             Ways to reach me
           </h2>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {channels.map(channel => (
-              <li key={channel.label}>
-                <a
-                  href={channel.href}
-                  {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className={`group block h-full rounded-lg border border-border-subtle bg-surface-dark p-5 shadow-sm transition-colors hover:bg-surface-card ${channel.hover}`}
-                >
-                  <span
-                    className={`flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider ${channel.labelColor}`}
+          <div className="space-y-8 cols:col-start-2">
+            <ul>
+              {channels.map(channel => (
+                <li key={channel.label}>
+                  <a
+                    href={channel.href}
+                    {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="group flex min-h-12 items-center gap-3.5 max-[359px]:gap-2 max-[359px]:text-base"
                   >
-                    <channel.Icon size={16} />
-                    {channel.label}
-                  </span>
-                  <span className="block break-words text-base font-bold text-text-primary">
-                    {channel.value}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-text-muted">{channel.note}</span>
-                  {channel.external ? <span className="sr-only">(opens in a new tab)</span> : null}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section
-          className="flex flex-col gap-2 rounded-lg border border-border-subtle bg-surface-dark p-5 text-sm sm:flex-row sm:items-center sm:justify-between"
-          aria-labelledby="availability"
-        >
-          <h2 id="availability" className="sr-only">
-            Location
-          </h2>
-          <p className="flex items-center gap-2 text-text-primary">
-            <span
-              className="h-2.5 w-2.5 rounded-full bg-moss-bright shadow-[0_0_8px_#34D399]"
-              aria-hidden="true"
-            />
-            Portland, Oregon &middot; current time <PortlandTime />
-          </p>
+                    <span className="text-muted max-[359px]:hidden">
+                      <channel.Icon size={20} />
+                    </span>
+                    <span className="w-20 shrink-0 text-muted phone:w-24">{channel.label}</span>
+                    <span className="plain-link break-all font-semibold group-hover:underline">
+                      {channel.value}
+                    </span>
+                    {channel.external ? (
+                      <span className="sr-only">(opens in a new tab)</span>
+                    ) : null}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="text-muted">
+              It&rsquo;s currently <PortlandTime /> in Portland, Oregon.
+            </p>
+          </div>
         </section>
       </div>
     </>

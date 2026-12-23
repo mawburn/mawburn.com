@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 
 import type { Route } from './+types/root'
+import { PageHeader } from './components/PageHeader'
+import { SiteFrame } from './components/SiteFrame'
 import { cacheHeaders, cachePolicies } from './utils/cache'
 import { reloadOnce } from './utils/reload-once'
 import { generatePersonStructuredData, generateWebSiteStructuredData } from './utils/structuredData'
@@ -33,19 +35,11 @@ export function headers() {
 const fontPreloadLinks: Array<React.ComponentProps<'link'>> = [
   {
     rel: 'preload',
-    href: '/fonts/InstrumentSans-Variable.woff2',
+    href: '/fonts/NationalPark-Variable.woff2',
     as: 'font',
     type: 'font/woff2',
     crossOrigin: 'anonymous',
     fetchPriority: 'high',
-  },
-  {
-    // Used by the header wordmark on every page; otherwise only discovered after the CSS loads.
-    rel: 'preload',
-    href: '/fonts/JetBrainsMono-Regular.woff2',
-    as: 'font',
-    type: 'font/woff2',
-    crossOrigin: 'anonymous',
   },
 ]
 
@@ -60,14 +54,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="author" content="Matt Burnett" />
         <meta name="robots" content="index, follow" />
-        <meta name="theme-color" content="#111a22" />
+        <meta name="theme-color" content="#171311" />
         <style
           dangerouslySetInnerHTML={{
             __html: `
               /* Critical CSS for initial render */
               *, ::before, ::after { box-sizing: border-box; }
-              html { -webkit-text-size-adjust: 100%; line-height: 1.5; color-scheme: dark; background: #111a22; }
-              body { margin: 0; background: #111a22; color: #e8f2f6; font-family: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, -apple-system, sans-serif; }
+              html { -webkit-text-size-adjust: 100%; line-height: 1.6; color-scheme: dark; background: #0c0a08; }
+              body { margin: 0; background: #171311; color: #f6efe3; font-family: 'National Park', 'National Park Fallback', system-ui, -apple-system, sans-serif; }
             `,
           }}
         />
@@ -120,14 +114,17 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="container mx-auto max-w-[880px] p-6">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <SiteFrame>
+      <div className="wrap space-y-12 pb-8 pt-top">
+        <PageHeader title={message}>
+          <p>{details}</p>
+        </PageHeader>
+        {stack && (
+          <pre className="overflow-x-auto font-mono text-base">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </div>
+    </SiteFrame>
   )
 }

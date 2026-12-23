@@ -1,0 +1,586 @@
+/* Written by scripts/ridges/index.mjs from palette.mjs. Do not edit. */
+.scene {
+  --sky-gold: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #feecb9 3px,
+    #feecb9 calc(var(--scene) * 0.6),
+    #feeab4 calc(var(--scene) * 0.618),
+    #fee7ad calc(var(--scene) * 0.646),
+    #fee3a3 calc(var(--scene) * 0.68),
+    #fedb92 calc(var(--scene) * 0.718),
+    #fdcc77 calc(var(--scene) * 0.76),
+    #f5b660 calc(var(--scene) * 0.804),
+    #e49a50 calc(var(--scene) * 0.851),
+    #c87e4b calc(var(--scene) * 0.901),
+    #a66649 calc(var(--scene) * 0.953),
+    #845243 calc(var(--scene) * 1.007),
+    #6a433b calc(var(--scene) * 1.063),
+    #573934 calc(var(--scene) * 1.121),
+    #4a312d calc(var(--scene) * 1.18),
+    #3f2b28 calc(var(--scene) * 1.241),
+    #372623 calc(var(--scene) * 1.304),
+    #30231f calc(var(--scene) * 1.368),
+    #291f1c calc(var(--scene) * 1.433),
+    #251d1a calc(var(--scene) * 1.5),
+    #211a18 calc(var(--scene) * 1.568),
+    #1e1816 calc(var(--scene) * 1.638),
+    #1b1714 calc(var(--scene) * 1.708),
+    #1a1614 calc(var(--scene) * 1.78)
+  );
+  --sky-day: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #fff3c8 3px,
+    #fff3c8 calc(var(--scene) * 0.6),
+    #fff2c5 calc(var(--scene) * 0.618),
+    #fff0c0 calc(var(--scene) * 0.646),
+    #ffefbb calc(var(--scene) * 0.68),
+    #ffecb3 calc(var(--scene) * 0.718),
+    #ffe7a6 calc(var(--scene) * 0.76),
+    #ffdf93 calc(var(--scene) * 0.804),
+    #fed785 calc(var(--scene) * 0.851),
+    #fccd78 calc(var(--scene) * 0.901),
+    #f7c16d calc(var(--scene) * 0.953),
+    #eeaf61 calc(var(--scene) * 1.007),
+    #d18d54 calc(var(--scene) * 1.063),
+    #a4694b calc(var(--scene) * 1.121),
+    #7a4e41 calc(var(--scene) * 1.18),
+    #5c3d36 calc(var(--scene) * 1.241),
+    #47312c calc(var(--scene) * 1.304),
+    #372724 calc(var(--scene) * 1.368),
+    #2b201d calc(var(--scene) * 1.433),
+    #231b19 calc(var(--scene) * 1.5),
+    #201917 calc(var(--scene) * 1.568),
+    #1d1815 calc(var(--scene) * 1.638),
+    #1b1714 calc(var(--scene) * 1.708),
+    #1a1614 calc(var(--scene) * 1.78)
+  );
+  --sky-dawn: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #ffe7ca 3px,
+    #ffe7ca calc(var(--scene) * 0.6),
+    #ffe3c5 calc(var(--scene) * 0.618),
+    #ffddbd calc(var(--scene) * 0.646),
+    #ffd6b4 calc(var(--scene) * 0.68),
+    #ffcaa7 calc(var(--scene) * 0.718),
+    #fdb794 calc(var(--scene) * 0.76),
+    #f1a48a calc(var(--scene) * 0.804),
+    #e09081 calc(var(--scene) * 0.851),
+    #ca7b76 calc(var(--scene) * 0.901),
+    #af686a calc(var(--scene) * 0.953),
+    #92575d calc(var(--scene) * 1.007),
+    #784a50 calc(var(--scene) * 1.063),
+    #623e43 calc(var(--scene) * 1.121),
+    #503538 calc(var(--scene) * 1.18),
+    #412d2e calc(var(--scene) * 1.241),
+    #372726 calc(var(--scene) * 1.304),
+    #2e2220 calc(var(--scene) * 1.368),
+    #281e1b calc(var(--scene) * 1.433),
+    #231b19 calc(var(--scene) * 1.5),
+    #201a17 calc(var(--scene) * 1.568),
+    #1d1815 calc(var(--scene) * 1.638),
+    #1b1714 calc(var(--scene) * 1.708),
+    #1a1614 calc(var(--scene) * 1.78)
+  );
+  --sky-snow: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #f1e7cf 3px,
+    #f1e7cf calc(var(--scene) * 0.6),
+    #f1e6cd calc(var(--scene) * 0.618),
+    #f0e5cb calc(var(--scene) * 0.646),
+    #efe3c8 calc(var(--scene) * 0.68),
+    #eee0c4 calc(var(--scene) * 0.718),
+    #ecddc0 calc(var(--scene) * 0.76),
+    #e9d8b9 calc(var(--scene) * 0.804),
+    #e4d0af calc(var(--scene) * 0.851),
+    #dcc5a5 calc(var(--scene) * 0.901),
+    #cfb496 calc(var(--scene) * 0.953),
+    #bc9e84 calc(var(--scene) * 1.007),
+    #a0826f calc(var(--scene) * 1.063),
+    #84695c calc(var(--scene) * 1.121),
+    #6a534a calc(var(--scene) * 1.18),
+    #53413c calc(var(--scene) * 1.241),
+    #413430 calc(var(--scene) * 1.304),
+    #342a27 calc(var(--scene) * 1.368),
+    #2a211f calc(var(--scene) * 1.433),
+    #231b19 calc(var(--scene) * 1.5),
+    #201917 calc(var(--scene) * 1.568),
+    #1d1815 calc(var(--scene) * 1.638),
+    #1b1714 calc(var(--scene) * 1.708),
+    #1a1614 calc(var(--scene) * 1.78)
+  );
+  --sky-copper: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #f1ad79 3px,
+    #f1ad79 calc(var(--scene) * 0.6),
+    #eca674 calc(var(--scene) * 0.618),
+    #e69c6c calc(var(--scene) * 0.646),
+    #dd8f63 calc(var(--scene) * 0.68),
+    #d0815b calc(var(--scene) * 0.718),
+    #bd7152 calc(var(--scene) * 0.76),
+    #a96249 calc(var(--scene) * 0.804),
+    #925342 calc(var(--scene) * 0.851),
+    #7b473c calc(var(--scene) * 0.901),
+    #693e36 calc(var(--scene) * 0.953),
+    #593631 calc(var(--scene) * 1.007),
+    #4c302d calc(var(--scene) * 1.063),
+    #412b28 calc(var(--scene) * 1.121),
+    #382724 calc(var(--scene) * 1.18),
+    #322421 calc(var(--scene) * 1.241),
+    #2d211f calc(var(--scene) * 1.304),
+    #291f1c calc(var(--scene) * 1.368),
+    #261d1a calc(var(--scene) * 1.433),
+    #231b19 calc(var(--scene) * 1.5),
+    #201a17 calc(var(--scene) * 1.568),
+    #1d1816 calc(var(--scene) * 1.638),
+    #1b1714 calc(var(--scene) * 1.708),
+    #1a1614 calc(var(--scene) * 1.78)
+  );
+  --sky-night: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #473a33 3px,
+    #473a33 calc(var(--scene) * 0.6),
+    #463933 calc(var(--scene) * 0.618),
+    #443832 calc(var(--scene) * 0.646),
+    #423630 calc(var(--scene) * 0.68),
+    #40342f calc(var(--scene) * 0.718),
+    #3c312c calc(var(--scene) * 0.76),
+    #372d29 calc(var(--scene) * 0.804),
+    #332926 calc(var(--scene) * 0.851),
+    #2f2623 calc(var(--scene) * 0.901),
+    #2b2320 calc(var(--scene) * 0.953),
+    #28211e calc(var(--scene) * 1.007),
+    #251f1c calc(var(--scene) * 1.063),
+    #231d1a calc(var(--scene) * 1.121),
+    #211c19 calc(var(--scene) * 1.18),
+    #211b19 calc(var(--scene) * 1.241),
+    #221b19 calc(var(--scene) * 1.304),
+    #221b19 calc(var(--scene) * 1.368),
+    #231b19 calc(var(--scene) * 1.433),
+    #231b19 calc(var(--scene) * 1.5),
+    #221b18 calc(var(--scene) * 1.568),
+    #1f1916 calc(var(--scene) * 1.638),
+    #1c1715 calc(var(--scene) * 1.708),
+    #1a1614 calc(var(--scene) * 1.78)
+  );
+  --sky-moonless: linear-gradient(
+    to top in oklab,
+    var(--color-ground) 3px,
+    #322822 3px,
+    #322822 calc(var(--scene) * 0.6),
+    #312721 calc(var(--scene) * 0.618),
+    #2f2520 calc(var(--scene) * 0.646),
+    #2d231f calc(var(--scene) * 0.68),
+    #2a221d calc(var(--scene) * 0.718),
+    #271f1c calc(var(--scene) * 0.76),
+    #241d1a calc(var(--scene) * 0.804),
+    #211b18 calc(var(--scene) * 0.851),
+    #1f1917 calc(var(--scene) * 0.901),
+    #1d1816 calc(var(--scene) * 0.953),
+    #1c1715 calc(var(--scene) * 1.007),
+    #1b1614 calc(var(--scene) * 1.063),
+    #1a1614 calc(var(--scene) * 1.121),
+    #1a1614 calc(var(--scene) * 1.18),
+    #1a1614 calc(var(--scene) * 1.241),
+    #1a1513 calc(var(--scene) * 1.304),
+    #191513 calc(var(--scene) * 1.368),
+    #191513 calc(var(--scene) * 1.433),
+    #191513 calc(var(--scene) * 1.5),
+    #191513 calc(var(--scene) * 1.568),
+    #191512 calc(var(--scene) * 1.638),
+    #191512 calc(var(--scene) * 1.708),
+    #191512 calc(var(--scene) * 1.78)
+  );
+  --sky-veil: linear-gradient(
+    to top,
+    rgb(132 98 91 / 0%) calc(var(--scene) * 0),
+    rgb(132 98 91 / 90%) calc(var(--scene) * 0.55),
+    rgb(132 98 91 / 100%) calc(var(--scene) * 0.8),
+    rgb(132 98 91 / 80%) calc(var(--scene) * 1),
+    rgb(132 98 91 / 0%) calc(var(--scene) * 1.35)
+  );
+  --gloom: linear-gradient(
+    to top,
+    rgb(63 39 34 / 100%) calc(var(--scene) * 0),
+    rgb(63 39 34 / 90%) calc(var(--scene) * 0.55),
+    rgb(63 39 34 / 80%) calc(var(--scene) * 0.74),
+    rgb(63 39 34 / 0%) calc(var(--scene) * 0.95)
+  );
+  --stars:
+    radial-gradient(
+      circle at 4% 30%,
+      rgb(252 243 221 / 100%) 1.5px,
+      rgb(252 243 221 / 14.4%) 3.1px,
+      transparent 4.8px
+    ),
+    radial-gradient(
+      circle at 9% 72%,
+      rgb(252 243 221 / 75%) 1.2px,
+      rgb(252 243 221 / 9.9%) 2.3px,
+      transparent 3.6px
+    ),
+    radial-gradient(
+      circle at 16% 18%,
+      rgb(252 243 221 / 80%) 1.1px,
+      rgb(252 243 221 / 10.8%) 2.1px,
+      transparent 3.2px
+    ),
+    radial-gradient(
+      circle at 27% 55%,
+      rgb(252 243 221 / 70%) 1.3px,
+      rgb(252 243 221 / 9%) 2.6px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle at 38% 12%,
+      rgb(252 243 221 / 65%) 1.1px,
+      rgb(252 243 221 / 8.1%) 2.1px,
+      transparent 3.2px
+    ),
+    radial-gradient(
+      circle at 57% 34%,
+      rgb(252 243 221 / 80%) 1.4px,
+      rgb(252 243 221 / 10.8%) 2.9px,
+      transparent 4.4px
+    ),
+    radial-gradient(
+      circle at 68% 66%,
+      rgb(252 243 221 / 60%) 1.1px,
+      rgb(252 243 221 / 7.2%) 2.1px,
+      transparent 3.2px
+    ),
+    radial-gradient(
+      circle at 77% 16%,
+      rgb(252 243 221 / 90%) 1.3px,
+      rgb(252 243 221 / 12.6%) 2.6px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle at 88% 48%,
+      rgb(252 243 221 / 100%) 1.6px,
+      rgb(252 243 221 / 15.3%) 3.4px,
+      transparent 5.2px
+    ),
+    radial-gradient(
+      circle at 95% 14%,
+      rgb(252 243 221 / 80%) 1.2px,
+      rgb(252 243 221 / 10.8%) 2.3px,
+      transparent 3.6px
+    ),
+    radial-gradient(
+      circle at 97% 80%,
+      rgb(252 243 221 / 60%) 1.1px,
+      rgb(252 243 221 / 7.2%) 2.1px,
+      transparent 3.2px
+    );
+  --stars-faint:
+    radial-gradient(
+      circle at 1.3% 8%,
+      rgb(252 243 221 / 62%) 0.9px,
+      rgb(252 243 221 / 7.6%) 1.5px,
+      transparent 2.4px
+    ),
+    radial-gradient(
+      circle at 3.5% 77%,
+      rgb(252 243 221 / 72.4%) 1px,
+      rgb(252 243 221 / 9.4%) 1.9px,
+      transparent 2.8px
+    ),
+    radial-gradient(
+      circle at 6.3% 20%,
+      rgb(252 243 221 / 65.4%) 1px,
+      rgb(252 243 221 / 8.2%) 1.9px,
+      transparent 2.9px
+    ),
+    radial-gradient(
+      circle at 10.3% 65%,
+      rgb(252 243 221 / 46.9%) 0.8px,
+      rgb(252 243 221 / 4.8%) 1.2px,
+      transparent 1.9px
+    ),
+    radial-gradient(
+      circle at 12.4% 11%,
+      rgb(252 243 221 / 62.7%) 0.8px,
+      rgb(252 243 221 / 7.7%) 1.2px,
+      transparent 1.9px
+    ),
+    radial-gradient(
+      circle at 17.3% 9%,
+      rgb(252 243 221 / 53.7%) 0.7px,
+      rgb(252 243 221 / 6.1%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 18.3% 22%,
+      rgb(252 243 221 / 45.3%) 0.7px,
+      rgb(252 243 221 / 4.6%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 22.8% 50%,
+      rgb(252 243 221 / 66.2%) 0.8px,
+      rgb(252 243 221 / 8.3%) 1.3px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 24.5% 27%,
+      rgb(252 243 221 / 54.7%) 0.8px,
+      rgb(252 243 221 / 6.2%) 1.4px,
+      transparent 2.2px
+    ),
+    radial-gradient(
+      circle at 28.4% 43%,
+      rgb(252 243 221 / 65.6%) 0.9px,
+      rgb(252 243 221 / 8.2%) 1.4px,
+      transparent 2.2px
+    ),
+    radial-gradient(
+      circle at 30.6% 14%,
+      rgb(252 243 221 / 64.7%) 0.7px,
+      rgb(252 243 221 / 8%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 32.7% 86%,
+      rgb(252 243 221 / 76.7%) 0.7px,
+      rgb(252 243 221 / 10.2%) 1.1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 36.7% 76%,
+      rgb(252 243 221 / 58.2%) 0.7px,
+      rgb(252 243 221 / 6.9%) 1.1px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 39.2% 61%,
+      rgb(252 243 221 / 59.5%) 1px,
+      rgb(252 243 221 / 7.1%) 1.8px,
+      transparent 2.7px
+    ),
+    radial-gradient(
+      circle at 42.4% 54%,
+      rgb(252 243 221 / 71.7%) 0.7px,
+      rgb(252 243 221 / 9.3%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 45.3% 40%,
+      rgb(252 243 221 / 61.6%) 0.7px,
+      rgb(252 243 221 / 7.5%) 1.2px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 48.8% 52%,
+      rgb(252 243 221 / 62.9%) 1px,
+      rgb(252 243 221 / 7.7%) 1.7px,
+      transparent 2.6px
+    ),
+    radial-gradient(
+      circle at 51.5% 50%,
+      rgb(252 243 221 / 61.5%) 0.8px,
+      rgb(252 243 221 / 7.5%) 1.2px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 54.7% 57%,
+      rgb(252 243 221 / 60.9%) 0.7px,
+      rgb(252 243 221 / 7.4%) 1.2px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 56.4% 14%,
+      rgb(252 243 221 / 59.2%) 0.7px,
+      rgb(252 243 221 / 7.1%) 1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 59.8% 42%,
+      rgb(252 243 221 / 55.9%) 0.7px,
+      rgb(252 243 221 / 6.5%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 63.5% 9%,
+      rgb(252 243 221 / 73.5%) 0.8px,
+      rgb(252 243 221 / 9.6%) 1.3px,
+      transparent 1.9px
+    ),
+    radial-gradient(
+      circle at 66.6% 52%,
+      rgb(252 243 221 / 56.1%) 0.8px,
+      rgb(252 243 221 / 6.5%) 1.4px,
+      transparent 2.2px
+    ),
+    radial-gradient(
+      circle at 69.8% 50%,
+      rgb(252 243 221 / 55.2%) 1.1px,
+      rgb(252 243 221 / 6.3%) 2.1px,
+      transparent 3.2px
+    ),
+    radial-gradient(
+      circle at 70.9% 74%,
+      rgb(252 243 221 / 46.2%) 0.7px,
+      rgb(252 243 221 / 4.7%) 1.1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 74.8% 5%,
+      rgb(252 243 221 / 61.6%) 1px,
+      rgb(252 243 221 / 7.5%) 1.7px,
+      transparent 2.7px
+    ),
+    radial-gradient(
+      circle at 77% 62%,
+      rgb(252 243 221 / 48.3%) 0.8px,
+      rgb(252 243 221 / 5.1%) 1.2px,
+      transparent 1.8px
+    ),
+    radial-gradient(
+      circle at 80.2% 12%,
+      rgb(252 243 221 / 73.4%) 0.7px,
+      rgb(252 243 221 / 9.6%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 84.5% 18%,
+      rgb(252 243 221 / 78.4%) 0.8px,
+      rgb(252 243 221 / 10.5%) 1.3px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 86.8% 76%,
+      rgb(252 243 221 / 63.4%) 0.8px,
+      rgb(252 243 221 / 7.8%) 1.4px,
+      transparent 2.2px
+    ),
+    radial-gradient(
+      circle at 89.1% 5%,
+      rgb(252 243 221 / 51.7%) 0.7px,
+      rgb(252 243 221 / 5.7%) 1.1px,
+      transparent 1.7px
+    ),
+    radial-gradient(
+      circle at 92.6% 68%,
+      rgb(252 243 221 / 71.8%) 0.9px,
+      rgb(252 243 221 / 9.3%) 1.7px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 94.6% 21%,
+      rgb(252 243 221 / 57%) 0.9px,
+      rgb(252 243 221 / 6.7%) 1.7px,
+      transparent 2.6px
+    ),
+    radial-gradient(
+      circle at 98.6% 46%,
+      rgb(252 243 221 / 77.3%) 0.7px,
+      rgb(252 243 221 / 10.3%) 1px,
+      transparent 1.6px
+    );
+  --light-sun:
+    radial-gradient(
+      22% 30% at 50% 50%,
+      rgb(255 249 226 / 70%) 0%,
+      rgb(255 249 226 / 67.3%) 12.5%,
+      rgb(255 249 226 / 59.7%) 25%,
+      rgb(255 249 226 / 48.4%) 37.5%,
+      rgb(255 249 226 / 35%) 50%,
+      rgb(255 249 226 / 21.6%) 62.5%,
+      rgb(255 249 226 / 10.3%) 75%,
+      rgb(255 249 226 / 2.7%) 87.5%,
+      rgb(255 249 226 / 0%) 100%
+    ),
+    radial-gradient(
+      closest-side,
+      rgb(255 231 182 / 72%) 0%,
+      rgb(255 231 182 / 69.3%) 12.5%,
+      rgb(255 231 182 / 61.5%) 25%,
+      rgb(255 231 182 / 49.8%) 37.5%,
+      rgb(255 231 182 / 36%) 50%,
+      rgb(255 231 182 / 22.2%) 62.5%,
+      rgb(255 231 182 / 10.5%) 75%,
+      rgb(255 231 182 / 2.7%) 87.5%,
+      rgb(255 231 182 / 0%) 100%
+    );
+  --light-halo: radial-gradient(
+    closest-side,
+    rgb(255 215 162 / 95%) 0%,
+    rgb(255 215 162 / 91.4%) 12.5%,
+    rgb(255 215 162 / 81.1%) 25%,
+    rgb(255 215 162 / 65.7%) 37.5%,
+    rgb(255 215 162 / 47.5%) 50%,
+    rgb(255 215 162 / 29.3%) 62.5%,
+    rgb(255 215 162 / 13.9%) 75%,
+    rgb(255 215 162 / 3.6%) 87.5%,
+    rgb(255 215 162 / 0%) 100%
+  );
+  --light-moon: radial-gradient(
+    closest-side,
+    rgb(236 220 193 / 34%) 0%,
+    rgb(236 220 193 / 32.7%) 12.5%,
+    rgb(236 220 193 / 29%) 25%,
+    rgb(236 220 193 / 23.5%) 37.5%,
+    rgb(236 220 193 / 17%) 50%,
+    rgb(236 220 193 / 10.5%) 62.5%,
+    rgb(236 220 193 / 5%) 75%,
+    rgb(236 220 193 / 1.3%) 87.5%,
+    rgb(236 220 193 / 0%) 100%
+  );
+  --light-spill: radial-gradient(
+    closest-side,
+    rgb(255 229 178 / 34%) 0%,
+    rgb(255 229 178 / 32.7%) 12.5%,
+    rgb(255 229 178 / 29%) 25%,
+    rgb(255 229 178 / 23.5%) 37.5%,
+    rgb(255 229 178 / 17%) 50%,
+    rgb(255 229 178 / 10.5%) 62.5%,
+    rgb(255 229 178 / 5%) 75%,
+    rgb(255 229 178 / 1.3%) 87.5%,
+    rgb(255 229 178 / 0%) 100%
+  );
+  --light-dusk: radial-gradient(
+    closest-side,
+    rgb(206 121 71 / 80%) 0%,
+    rgb(206 121 71 / 77%) 12.5%,
+    rgb(206 121 71 / 68.3%) 25%,
+    rgb(206 121 71 / 55.3%) 37.5%,
+    rgb(206 121 71 / 40%) 50%,
+    rgb(206 121 71 / 24.7%) 62.5%,
+    rgb(206 121 71 / 11.7%) 75%,
+    rgb(206 121 71 / 3%) 87.5%,
+    rgb(206 121 71 / 0%) 100%
+  );
+  --light-dawn: radial-gradient(
+    closest-side,
+    rgb(214 123 112 / 80%) 0%,
+    rgb(214 123 112 / 77%) 12.5%,
+    rgb(214 123 112 / 68.3%) 25%,
+    rgb(214 123 112 / 55.3%) 37.5%,
+    rgb(214 123 112 / 40%) 50%,
+    rgb(214 123 112 / 24.7%) 62.5%,
+    rgb(214 123 112 / 11.7%) 75%,
+    rgb(214 123 112 / 3%) 87.5%,
+    rgb(214 123 112 / 0%) 100%
+  );
+  --light-city: radial-gradient(
+    closest-side,
+    rgb(187 123 79 / 26%) 0%,
+    rgb(187 123 79 / 25%) 12.5%,
+    rgb(187 123 79 / 22.2%) 25%,
+    rgb(187 123 79 / 18%) 37.5%,
+    rgb(187 123 79 / 13%) 50%,
+    rgb(187 123 79 / 8%) 62.5%,
+    rgb(187 123 79 / 3.8%) 75%,
+    rgb(187 123 79 / 1%) 87.5%,
+    rgb(187 123 79 / 0%) 100%
+  );
+  --snow-day: #f7efde;
+  --snow-low: #f7cfb1;
+  --snow-night: #807973;
+}

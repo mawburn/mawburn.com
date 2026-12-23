@@ -1,5 +1,5 @@
-import { BranchHeader } from '~/components/BranchHeader'
-import { EmailIcon, GitHubIcon, LinkedIn } from '~/components/icons'
+import { PageHeader } from '~/components/PageHeader'
+import { PageSection } from '~/components/PageSection'
 import {
   education,
   experience,
@@ -32,34 +32,15 @@ export function headers({ parentHeaders }: Route.HeadersArgs) {
   return routeCacheHeaders(parentHeaders, cachePolicies.page)
 }
 
-function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <h2
-      id={id}
-      className="mb-6 border-b border-border-subtle pb-2 text-xl font-bold text-text-primary"
-    >
-      {children}
-    </h2>
-  )
-}
-
 function BulletList({ bullets }: { bullets: string[] }) {
   return (
-    <ul className="space-y-2.5 text-text-muted">
+    <ul className="list-disc space-y-2 pl-5 marker:text-muted">
       {bullets.map(bullet => (
-        <li key={bullet} className="flex gap-2.5 leading-relaxed">
-          <span className="mt-[0.15rem] text-moss-bright" aria-hidden="true">
-            ▹
-          </span>
-          <span>{bullet}</span>
-        </li>
+        <li key={bullet}>{bullet}</li>
       ))}
     </ul>
   )
 }
-
-const linkClass =
-  'inline-flex items-center gap-2 text-sm font-semibold text-mist-light underline-offset-4 hover:underline'
 
 export default function Resume() {
   const profilePageStructuredData = generateProfilePageStructuredData()
@@ -70,95 +51,75 @@ export default function Resume() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageStructuredData) }}
       />
-      <BranchHeader
-        eyebrow="Curriculum Vitae"
-        title={resumeProfile.name}
-        subtitle={resumeProfile.title}
-      >
-        <p className="max-w-2xl text-base leading-relaxed text-text-muted">
-          {resumeProfile.summary}
-        </p>
-        <p className="font-mono text-xs text-text-muted">
-          {resumeProfile.location} · {resumeProfile.focus.join(' · ')}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
-          <a
-            href="/Matt_Burnett_Resume.pdf"
-            download
-            className="inline-flex items-center gap-2 rounded bg-moss-bright px-4 py-2 text-sm font-bold text-forest-bg transition-colors hover:bg-white"
-          >
-            Download PDF
-          </a>
-          <a href={`mailto:${resumeProfile.email}`} className={linkClass}>
-            <EmailIcon size={16} />
-            <span>Email</span>
-          </a>
-          <a
-            href={resumeProfile.linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            <LinkedIn size={16} />
-            <span>LinkedIn</span>
-          </a>
-          <a
-            href={resumeProfile.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            <GitHubIcon size={16} />
-            <span>GitHub</span>
-          </a>
-        </div>
-      </BranchHeader>
+      <div className="wrap space-y-[clamp(3rem,5vw,4.5rem)] pb-8 pt-top">
+        <PageHeader title={resumeProfile.name}>
+          <p>
+            <strong className="block font-bold">{resumeProfile.title}</strong>
+            {resumeProfile.location}
+          </p>
+          <p>{resumeProfile.summary}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-lg">
+            <a
+              href="/Matt_Burnett_Resume.pdf"
+              download
+              className="flex min-h-11 items-center justify-center rounded-lg max-phone:w-full bg-cream px-5 text-lg font-bold text-ink transition-colors hover:bg-amber"
+            >
+              Download PDF
+            </a>
+            <a href={`mailto:${resumeProfile.email}`} className="text-link">
+              Email
+            </a>
+            <a
+              href={resumeProfile.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={resumeProfile.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              GitHub
+            </a>
+          </div>
+        </PageHeader>
 
-      <div className="mx-auto w-full max-w-[880px] flex-1 space-y-14 px-6 py-10">
-        <section
-          aria-labelledby="what-i-do"
-          className="rounded-lg border border-border-subtle bg-surface-dark p-6"
-        >
-          <h2 id="what-i-do" className="mb-5 text-lg font-bold text-text-primary">
-            What I Do
-          </h2>
-          <div className="grid gap-5 md:grid-cols-2">
+        <PageSection id="what-i-do" title="What I do">
+          <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
             {workAreas.map(area => (
               <div key={area.name}>
-                <h3 className="font-bold text-moss-bright">{area.name}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-text-muted">{area.details}</p>
+                <h3 className="font-bold">{area.name}</h3>
+                <p className="mt-1 text-[1.0625rem] leading-normal text-muted">{area.details}</p>
               </div>
             ))}
           </div>
-        </section>
+        </PageSection>
 
-        <section aria-labelledby="experience">
-          <SectionHeading id="experience">Experience</SectionHeading>
-          <div className="space-y-10">
+        <PageSection id="experience" title="Experience">
+          <div className="space-y-12">
             {experience.map(job => (
-              <article
-                key={job.company}
-                className="border-b border-border-subtle pb-10 last:border-b-0"
-              >
+              <article key={job.company}>
                 <div className="mb-4 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
                   <div>
-                    <h3 className="text-xl font-bold text-text-primary">{job.company}</h3>
-                    <p className="text-base text-text-muted">{job.role}</p>
-                    {job.location && <p className="text-sm text-text-muted">{job.location}</p>}
+                    <h3 className="text-[1.375rem] font-bold leading-snug">{job.company}</h3>
+                    <p>{job.role}</p>
+                    {job.location && <p className="text-base text-muted">{job.location}</p>}
                   </div>
-                  <p className="whitespace-nowrap font-mono text-xs text-text-muted">{job.dates}</p>
+                  <p className="whitespace-nowrap text-base text-muted">{job.dates}</p>
                 </div>
-                {job.intro && <p className="mb-5 max-w-3xl text-text-muted">{job.intro}</p>}
+                {job.intro && <p className="mb-5">{job.intro}</p>}
 
                 {job.areas ? (
                   <div className="space-y-7">
                     {job.areas.map(area => (
                       <section key={area.name}>
                         <div className="mb-3 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
-                          <h4 className="text-lg font-bold text-mist-light">{area.name}</h4>
-                          {area.dates && (
-                            <p className="font-mono text-xs text-text-muted">{area.dates}</p>
-                          )}
+                          <h4 className="text-lg font-bold">{area.name}</h4>
+                          {area.dates && <p className="text-base text-muted">{area.dates}</p>}
                         </div>
                         <BulletList bullets={area.bullets} />
                       </section>
@@ -170,50 +131,42 @@ export default function Resume() {
               </article>
             ))}
           </div>
-        </section>
+        </PageSection>
 
-        <section aria-labelledby="projects">
-          <SectionHeading id="projects">Selected Projects</SectionHeading>
+        <PageSection id="projects" title="Selected projects">
           {selectedProjects.map(project => (
-            <article
-              key={project.name}
-              className="rounded-lg border border-border-subtle bg-surface-dark p-6"
-            >
+            <article key={project.name}>
               <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <h3 className="text-xl font-bold text-text-primary">{project.name}</h3>
-                  <p className="mt-1 text-text-muted">{project.subtitle}</p>
+                  <h3 className="text-[1.375rem] font-bold leading-snug">{project.name}</h3>
+                  <p>{project.subtitle}</p>
                 </div>
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={linkClass}
+                  className="text-link whitespace-nowrap"
                 >
-                  <GitHubIcon size={16} />
-                  <span>View source on GitHub</span>
+                  View source on GitHub
                 </a>
               </div>
 
-              <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mb-6 grid grid-cols-2 gap-6 md:grid-cols-4">
                 {project.metrics.map(([value, label]) => (
-                  <div key={label} className="rounded-md bg-forest-bg/60 p-4">
-                    <p className="text-2xl font-bold text-moss-bright">{value}</p>
-                    <p className="mt-1 text-sm text-text-muted">{label}</p>
+                  <div key={label}>
+                    <p className="text-2xl font-bold">{value}</p>
+                    <p className="text-base text-muted">{label}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="space-y-4 text-text-muted">
+              <div className="space-y-4">
                 <p>
                   Built and operated an open-source full-stack platform that grew to approximately{' '}
-                  <strong className="text-text-primary">22K monthly active unique users</strong> and
-                  handled approximately{' '}
-                  <strong className="text-text-primary">15M API requests</strong>, with a Discord
-                  integration monitoring roughly{' '}
-                  <strong className="text-text-primary">
-                    75K user roles across 500 Discord servers
-                  </strong>{' '}
+                  <strong className="font-bold">22K monthly active unique users</strong> and handled
+                  approximately <strong className="font-bold">15M API requests</strong>, with a
+                  Discord integration monitoring roughly{' '}
+                  <strong className="font-bold">75K user roles across 500 Discord servers</strong>{' '}
                   while I operated it.
                 </p>
                 <p>
@@ -225,9 +178,8 @@ export default function Resume() {
                 </p>
                 <p>
                   The production system ran on a roughly{' '}
-                  <strong className="text-text-primary">$30/month Hetzner server</strong> and
-                  typically consumed only{' '}
-                  <strong className="text-text-primary">5–10% of available resources</strong>,
+                  <strong className="font-bold">$30/month Hetzner server</strong> and typically
+                  consumed only <strong className="font-bold">5–10% of available resources</strong>,
                   leaving substantial headroom despite meaningful production traffic.
                 </p>
                 <p>
@@ -236,49 +188,38 @@ export default function Resume() {
                 </p>
               </div>
 
-              <p className="mt-5 text-sm text-text-muted">
-                <span className="font-bold text-text-primary">Technology:</span>{' '}
+              <p className="mt-5 text-base text-muted">
+                <span className="font-bold text-text">Technology:</span>{' '}
                 {project.technologies.join(' · ')}
               </p>
             </article>
           ))}
-        </section>
+        </PageSection>
 
-        <section aria-labelledby="education">
-          <SectionHeading id="education">Education</SectionHeading>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {education.map(school => (
-              <article
-                key={school.institution}
-                className="rounded-lg border border-border-subtle bg-surface-dark p-5"
-              >
-                <h3 className="text-lg font-bold text-text-primary">{school.institution}</h3>
-                <p className="mt-2 text-text-muted">{school.detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <PageSection id="education" title="Education">
+          {education.map(school => (
+            <article key={school.institution}>
+              <h3 className="text-[1.375rem] font-bold leading-snug">{school.institution}</h3>
+              <p>{school.detail}</p>
+            </article>
+          ))}
+        </PageSection>
 
-        <section aria-labelledby="military">
-          <SectionHeading id="military">Military Service</SectionHeading>
-          <article className="rounded-lg border border-border-subtle bg-surface-dark p-6">
+        <PageSection id="military" title="Military service">
+          <article>
             <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
               <div>
-                <h3 className="text-xl font-bold text-text-primary">
+                <h3 className="text-[1.375rem] font-bold leading-snug">
                   {militaryService.organization}
                 </h3>
-                <p className="mt-2 max-w-3xl text-text-muted">{militaryService.details}</p>
+                <p className="mt-2">{militaryService.details}</p>
               </div>
-              <p className="whitespace-nowrap font-mono text-xs text-text-muted">
-                {militaryService.dates}
-              </p>
+              <p className="whitespace-nowrap text-base text-muted">{militaryService.dates}</p>
             </div>
-            <p className="mb-5 max-w-3xl text-sm leading-relaxed text-text-muted">
-              {militaryService.roles}
-            </p>
+            <p className="mb-5 text-muted">{militaryService.roles}</p>
             <BulletList bullets={militaryService.bullets} />
           </article>
-        </section>
+        </PageSection>
       </div>
     </>
   )

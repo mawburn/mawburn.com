@@ -5,7 +5,8 @@ import { ThemeToggle } from './ThemeToggle'
 
 /**
  * Runs before first paint (it sits at the top of the wrapper, so it executes during HTML
- * parsing). Applies the saved/system theme to this wrapper only; the rest of the site stays dark.
+ * parsing). Applies the saved/system theme to this wrapper; app.css turns the page light while a
+ * wrapper without `dark` is on it, so the rest of the site stays dark.
  */
 const themeScript = `(function(){var el=document.currentScript&&document.currentScript.parentElement;if(!el)return;var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}el.classList.toggle('dark',t==='dark');el.style.colorScheme=t})();`
 
@@ -14,27 +15,27 @@ export function BlogShell({ children }: { children: ReactNode }) {
     <div
       data-blog-theme
       suppressHydrationWarning
-      className="dark flex-1 bg-white text-gray-900 transition-colors dark:bg-[oklch(25%_0.015_260)] dark:text-white"
+      className="dark wrap pb-12 pt-top"
       style={{ colorScheme: 'dark' }}
     >
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      <div className="mx-auto max-w-3xl px-4 py-8">{children}</div>
+      {children}
     </div>
   )
 }
 
-/** Top row for blog pages: optional back link on the left, theme toggle + RSS on the right. */
+/** A row for blog pages: optional content on the left, RSS and theme toggle on the right. */
 export function BlogToolbar({ left }: { left?: ReactNode }) {
   return (
-    <div className="mb-8 flex items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 text-base font-medium">
       <div>{left}</div>
-      <div className="flex items-center gap-4">
+      <div className="-mr-3 flex items-center gap-2">
         <a
           href="/rss.xml"
-          className="flex items-center gap-2 text-sm font-medium text-gray-900 transition-colors hover:text-gray-600 dark:text-gray-100 dark:hover:text-gray-300"
+          className="plain-link flex min-h-11 items-center gap-2 text-muted transition-colors hover:text-text"
           title="RSS Feed"
         >
-          <RSSIcon size={22} />
+          <RSSIcon size={18} />
           <span>RSS</span>
         </a>
         <ThemeToggle />

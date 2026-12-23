@@ -1,217 +1,178 @@
 import { Link } from 'react-router'
 
-import { ForestHero } from '~/components/ForestHero'
+import { ContributionGraph } from '~/components/ContributionGraph'
+import { ForestScene } from '~/components/ForestScene'
+import { GitHubIcon } from '~/components/icons'
 import { resumeProfile } from '~/data/resume'
+import { categoryLabel } from '~/utils/blog-categories'
+import type { BlogPostMetadataWithUpdated } from '~/utils/blog-config'
 import { datePart, formatPublishDate } from '~/utils/dateUtils'
+import type { Contributions } from '~/utils/github-contributions'
 
-export type RecentPost = {
-  slug: string
-  title: string
-  date: string
-  readTime: number
-}
+export type RecentPost = Pick<
+  BlogPostMetadataWithUpdated,
+  'slug' | 'title' | 'date' | 'excerpt' | 'category'
+>
 
-const selectedWork = [
-  {
-    org: 'Shopify',
-    period: '2025–2026',
-    title: 'Internal AI Platform',
-    body: 'Internal LibreChat application and LLM developer tooling adopted daily by thousands of Shopify employees.',
-    accent: 'moss',
-  },
-  {
-    org: 'Shopify',
-    period: '2021–2025',
-    title: 'Checkout Extensibility',
-    body: 'Checkout Editor architecture and secure tracking script injection system built with React and TypeScript.',
-    accent: 'mist',
-  },
-  {
-    org: 'Open Source',
-    period: '22K MAU',
-    title: 'Portaler',
-    body: 'Real-time collaborative mapping platform handling 15M requests for Albion Online on a $30/mo Hetzner server.',
-    accent: 'moss',
-  },
+const callsToAction = [
+  { to: '/blog', label: 'Read my blog' },
+  { to: '/resume', label: 'Résumé' },
+  { to: '/projects', label: 'Side projects' },
+  { to: '/contact', label: 'Get in touch' },
 ] as const
 
-export function Welcome({ recentPosts }: { recentPosts: RecentPost[] }) {
+const headingClass =
+  'text-[1.75rem] font-bold leading-[1.1] tracking-[-0.012em] phone:text-[clamp(1.9rem,3vw,2.6rem)]'
+/** Two columns shared by every part of the page, so their edges line up all the way down. */
+const columnsClass =
+  'grid gap-x-[clamp(40px,7vw,112px)] cols:grid-cols-[minmax(0,1fr)_minmax(0,384px)]'
+
+function PostTitle({ post, className }: { post: RecentPost; className: string }) {
+  return (
+    <h3 className={`text-balance font-semibold tracking-[-0.008em] ${className}`}>
+      <Link to={`/blog/${post.slug}`} prefetch="intent" className="plain-link">
+        {post.title}
+      </Link>
+    </h3>
+  )
+}
+
+function PostMeta({ post, className }: { post: RecentPost; className: string }) {
+  return (
+    <p className={`text-base text-muted ${className}`}>
+      <time dateTime={datePart(post.date)}>{formatPublishDate(post.date, 'short')}</time>,{' '}
+      {categoryLabel(post.category)}
+    </p>
+  )
+}
+
+type WelcomeProps = {
+  recentPosts: RecentPost[]
+  /** Null when GitHub could not be reached; the section is left out. */
+  contributions: Contributions | null
+}
+
+export function Welcome({ recentPosts, contributions }: WelcomeProps) {
+  const [newest, ...older] = recentPosts
+
   return (
     <>
-      <section
-        className="relative overflow-hidden border-b border-border-subtle bg-gradient-to-b from-[#0B151F] via-[#111F2D] to-surface-dark"
-        aria-label="Introduction"
-      >
-        <div className="pointer-events-none relative h-[360px] w-full select-none md:h-[400px]">
-          <ForestHero />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-forest-bg to-transparent" />
-        </div>
-
-        <div className="relative z-10 mx-auto -mt-24 max-w-[880px] px-6 pb-12 md:-mt-28">
-          <div className="surface-enter flex flex-col items-start gap-6 md:flex-row-reverse md:items-end md:justify-between md:gap-10">
-            <img
-              src="/images/matt-burnett.webp"
-              alt="Portrait of Matt Burnett"
-              width={160}
-              height={160}
-              fetchPriority="high"
-              className="size-24 shrink-0 rounded-full border-2 border-border-light object-cover shadow-lg shadow-black/40 ring-4 ring-forest-bg md:size-40"
-            />
-            <div className="max-w-2xl">
-              <h1 className="mb-3 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
+      <ForestScene>
+        <section aria-label="Introduction" className="wrap pt-top">
+          <div className={`gap-y-3.5 ${columnsClass}`}>
+            <div>
+              <h1 className="whitespace-nowrap text-[clamp(2.6rem,13.9vw,3.4rem)] font-bold leading-[0.92] tracking-[-0.022em] phone:text-[clamp(3.4rem,6.9vw,6.2rem)]">
                 Matt Burnett
               </h1>
-              <p className="mb-4 text-xl font-semibold text-moss-bright">
-                Senior Software Engineer · Portland, Oregon
+              <p className="mt-[clamp(14px,1.5vw,22px)] text-balance text-[clamp(1.3rem,1.72vw,1.6rem)] font-semibold leading-[1.3]">
+                Senior software engineer in Portland, Oregon.
               </p>
-              <p className="mb-6 text-base leading-relaxed text-text-muted md:text-lg">
-                I&rsquo;m a full-stack engineer with nearly 15 years of experience building software
-                and platform systems. I spent more than five years at Shopify working on Checkout
-                Extensibility and internal developer AI tooling.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to="/about"
-                  prefetch="intent"
-                  className="inline-flex items-center gap-2 rounded bg-moss-bright px-4 py-2 text-sm font-bold text-forest-bg transition-colors hover:bg-white"
-                >
-                  About me <span aria-hidden="true">→</span>
-                </Link>
-                <Link
-                  to="/blog"
-                  prefetch="intent"
-                  className="inline-flex items-center rounded border border-border-light bg-surface-dark px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:border-mist-light"
-                >
-                  Read Blog
-                </Link>
-                <Link
-                  to="/resume"
-                  prefetch="intent"
-                  className="inline-flex items-center px-3.5 py-2 text-sm text-text-muted transition-colors hover:text-text-primary"
-                >
-                  Résumé
-                </Link>
-              </div>
             </div>
+            <p className="self-end text-pretty text-[clamp(1.15rem,1.4vw,1.25rem)] leading-normal">
+              Nearly 15 years building software and platform systems, including more than five at
+              Shopify. Open to Senior and Staff roles.
+            </p>
           </div>
-        </div>
-      </section>
-
-      <div className="mx-auto w-full max-w-[880px] flex-1 space-y-14 px-6 py-12">
-        <section className="space-y-4" aria-labelledby="what-i-do">
-          <h2 id="what-i-do" className="text-lg font-bold text-text-primary">
-            What I do
-          </h2>
-          <p className="text-base leading-relaxed text-text-muted">
-            I work primarily with TypeScript, React, and Node.js, with additional experience in Go,
-            SQL, cloud infrastructure, and software architecture. I like solving hard, foundational
-            problems—building developer platforms, modernizing legacy systems, and making software
-            that runs reliably.
-          </p>
-          <p className="text-sm text-text-muted">
-            Read more on the{' '}
-            <Link to="/about" className="font-semibold text-moss-bright hover:underline">
-              About page
-            </Link>
-            .
-          </p>
-        </section>
-
-        <section className="space-y-4" aria-labelledby="selected-work">
-          <div className="flex items-baseline justify-between border-b border-border-subtle pb-2">
-            <h2 id="selected-work" className="text-lg font-bold text-text-primary">
-              Selected Work
-            </h2>
-            <Link to="/resume" className="font-mono text-xs text-mist-light hover:underline">
-              Full experience on résumé →
-            </Link>
-          </div>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {selectedWork.map(item => (
-              <li
-                key={item.title}
-                className="rounded-lg border border-border-subtle bg-surface-dark p-5"
-              >
-                <div className="mb-2 flex items-center justify-between font-mono text-xs text-text-muted">
-                  <span
-                    className={`font-bold ${
-                      item.accent === 'moss' ? 'text-moss-bright' : 'text-mist-light'
-                    }`}
-                  >
-                    {item.org}
-                  </span>
-                  <span>{item.period}</span>
-                </div>
-                <h3 className="mb-2 text-base font-bold text-text-primary">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-text-muted">{item.body}</p>
+          <ul className="mt-[clamp(24px,2.4vw,40px)] grid grid-cols-2 gap-3 cols:flex cols:gap-4">
+            {callsToAction.map(cta => (
+              <li key={cta.to}>
+                <Link
+                  to={cta.to}
+                  prefetch="intent"
+                  className="flex h-14 items-center justify-center whitespace-nowrap rounded-lg bg-cream px-3 text-[clamp(1rem,4.9vw,1.2rem)] font-bold text-ink transition-colors hover:bg-amber phone:text-xl cols:px-7"
+                >
+                  {cta.label}
+                </Link>
               </li>
             ))}
           </ul>
         </section>
+      </ForestScene>
 
-        {recentPosts.length > 0 ? (
-          <section className="space-y-4" aria-labelledby="recent-writing">
-            <div className="flex items-baseline justify-between border-b border-border-subtle pb-2">
-              <h2 id="recent-writing" className="text-lg font-bold text-text-primary">
-                Recent Writing
+      <div className="wrap space-y-[clamp(64px,7.4vw,112px)] pt-[clamp(20px,1.7vw,34px)]">
+        {newest ? (
+          <section aria-labelledby="recent-writing">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="recent-writing" className={headingClass}>
+                Recent writing
               </h2>
-              <Link to="/blog" className="font-mono text-xs text-mist-light hover:underline">
-                All posts →
+              <Link
+                to="/blog"
+                prefetch="intent"
+                className="text-link whitespace-nowrap text-[1.1rem] font-semibold phone:text-xl"
+              >
+                Visit my blog
               </Link>
             </div>
-            <ul className="divide-y divide-border-subtle">
-              {recentPosts.map(post => (
-                <li
-                  key={post.slug}
-                  className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-baseline"
-                >
-                  <h3 className="text-base font-medium">
-                    <Link
-                      to={`/blog/${post.slug}`}
-                      prefetch="intent"
-                      className="text-text-primary transition-colors hover:text-moss-bright"
-                    >
-                      {post.title}
-                    </Link>
-                  </h3>
-                  <span className="whitespace-nowrap font-mono text-xs text-text-muted">
-                    <time dateTime={datePart(post.date)}>
-                      {formatPublishDate(post.date, 'short')}
-                    </time>{' '}
-                    · {post.readTime} min
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className={`mt-[clamp(28px,3vw,44px)] gap-y-9 ${columnsClass}`}>
+              <article>
+                <PostTitle
+                  post={newest}
+                  className="text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.12]"
+                />
+                <p className="mt-4 max-w-[32em] text-[1.2rem] text-muted">{newest.excerpt}</p>
+                <PostMeta post={newest} className="mt-3.5" />
+              </article>
+              {older.length > 0 ? (
+                <div className="space-y-8">
+                  {older.map(post => (
+                    <article key={post.slug}>
+                      <PostTitle post={post} className="text-[1.375rem] leading-[1.3]" />
+                      <PostMeta post={post} className="mt-2" />
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {contributions ? (
+          <section aria-labelledby="github-activity">
+            <div className="mb-5 flex items-center gap-3.5">
+              <h2 id="github-activity" className={headingClass}>
+                GitHub activity
+              </h2>
+              <a
+                href={resumeProfile.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile (opens in a new tab)"
+                className="grid size-11 place-items-center transition-colors hover:text-amber"
+              >
+                <GitHubIcon size={30} />
+              </a>
+            </div>
+            <ContributionGraph contributions={contributions} />
           </section>
         ) : null}
 
         <section
-          className="flex flex-col justify-between gap-4 rounded-lg border border-border-subtle bg-surface-dark p-6 sm:flex-row sm:items-center"
           aria-labelledby="get-in-touch"
+          className={`items-center gap-y-5.5 ${columnsClass}`}
         >
           <div>
-            <h2 id="get-in-touch" className="text-base font-bold text-text-primary">
+            <h2 id="get-in-touch" className={headingClass}>
               Get in touch
             </h2>
-            <p className="text-sm text-text-muted">
-              Exploring Senior and Staff individual contributor roles from Portland, Oregon.
+            <p className="mt-4 max-w-[25em] text-[clamp(1.19rem,1.6vw,1.45rem)] leading-normal">
+              I&rsquo;m exploring Senior and Staff individual contributor roles. Email me at
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              to="/contact"
-              className="rounded bg-moss-bright px-4 py-2 text-sm font-bold text-forest-bg transition-colors hover:bg-white"
-            >
-              Contact
-            </Link>
             <a
               href={`mailto:${resumeProfile.email}`}
-              className="font-mono text-xs text-mist-light transition-colors hover:text-white"
+              className="text-link mt-3.5 inline-block text-[clamp(1.5rem,2.7vw,2.25rem)] font-semibold"
             >
               {resumeProfile.email}
             </a>
           </div>
+          <img
+            src="/images/matt-burnett-cutout.webp"
+            alt="Matt Burnett"
+            width={320}
+            height={320}
+            loading="lazy"
+            className="order-first size-32 rounded-full bg-linear-to-tr from-ember/65 to-ember/25 phone:order-none phone:size-42"
+          />
         </section>
       </div>
     </>

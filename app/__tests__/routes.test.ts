@@ -20,9 +20,24 @@ describe('routes', () => {
 
     const inLayout = layouts[0].children!.map(route => route.path ?? 'index')
     expect(inLayout).toEqual(
-      expect.arrayContaining(['index', 'about', 'contact', 'resume', 'blog', 'blog/:slug'])
+      expect.arrayContaining([
+        'index',
+        'about',
+        'contact',
+        'resume',
+        'projects',
+        'blog',
+        'blog/:slug',
+      ])
     )
-    for (const resource of ['sitemap.xml', 'rss.xml', 'robots.txt', 'llms.txt', 'resume.md']) {
+    for (const resource of [
+      'weather.json',
+      'sitemap.xml',
+      'rss.xml',
+      'robots.txt',
+      'llms.txt',
+      'resume.md',
+    ]) {
       expect(inLayout).not.toContain(resource)
     }
   })
@@ -62,6 +77,11 @@ describe('routes', () => {
     expect(blogPostRoute?.file).toBe('routes/blog.post.tsx')
   })
 
+  it('includes weather.json route', () => {
+    const weatherRoute = routes.find(route => route.path === 'weather.json')
+    expect(weatherRoute?.file).toBe('routes/weather[.]json.tsx')
+  })
+
   it('includes sitemap.xml route', () => {
     const sitemapRoute = routes.find(route => route.path === 'sitemap.xml')
     expect(sitemapRoute).toBeDefined()
@@ -96,8 +116,8 @@ describe('routes', () => {
     )
   })
 
-  it('has exactly 14 routes', () => {
-    expect(routes).toHaveLength(14)
+  it('has exactly 16 routes', () => {
+    expect(routes).toHaveLength(16)
   })
 
   describe('Edge cases', () => {

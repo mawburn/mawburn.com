@@ -9,7 +9,7 @@ A personal portfolio site with blog built using modern web technologies.
 
 - **React Router v7** (renamed from Remix) - Full-stack React framework
 - **TailwindCSS v4** - Utility-first CSS framework
-- **Cascadia Mist design system** - dark Pacific Northwest theme, self-hosted Instrument Sans + JetBrains Mono
+- **Charcoal and amber design** - a drawn forest at dawn and a small warm palette, self-hosted National Park typeface (JetBrains Mono for code)
 - **TypeScript** - Type-safe JavaScript
 - **Vitest** - Fast unit testing framework
 - **Cloudflare Workers** - Edge deployment platform
@@ -48,22 +48,43 @@ Frontmatter: `title`, `date` (`'YYYY-MM-DD HH:mm'`, must match the filename), `e
 - `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-default.webp`.
 - Posts are bundled at build time, so publishing means committing and deploying (`pnpm deploy`).
 
-New posts appear automatically in the blog list, home page "Recent Writing", `sitemap.xml`, `rss.xml` and `llms.txt`.
+New posts appear automatically in the blog list, home page "Recent writing", `sitemap.xml`, `rss.xml` and `llms.txt`.
 
 ## Design and theming
 
-Design tokens live in the `@theme` block of `app/app.css`. The site is dark-only; only blog routes (`BlogShell`) offer a light/dark toggle, scoped to a wrapper element so other pages never read `localStorage.theme`. The animated forest hero (`ForestHero`) is inline SVG + CSS keyframes (transform/opacity only), paused off-screen and disabled for `prefers-reduced-motion`.
+Design tokens live in the `@theme` block of `app/app.css`; Tailwind's default colors are switched off, so only the site's palette exists. Every page uses the same outer edges (`wrap`). Inner pages use `page-grid`: titles, headings and dates on the left, a reading column on the right.
+
+The site is dark. Only blog routes (`BlogShell`) offer a light theme, in the palette's cream and ink. The toggle sets or removes `dark` on the blog wrapper, and one rule in `app/app.css` then gives the color tokens their light values, so components need no `dark:` classes and other pages never read `localStorage.theme`. Blog post text is styled in `app/markdown.css`.
+
+The picture on the home page is `ForestScene` with `app/scene.css`: a view over five drawn ridges to Mount St. Helens, seen from Portland's west hills, at Portland's current time and in its current weather. The sun rises on the right and sets on the left, further out in winter and higher in summer. The moon has its real position, phase and tilt, and lights the night accordingly. The time stays beside the sun by day and the moon by night. The city lights come on after dark. A light dusting of snow stays on the trees for as long as `/weather.json` reports `snowCover`, also under a clear sky.
+
+- `app/components/scene/sky-view.ts` turns the position of the sun (`app/utils/sky.ts`), the moon (`app/utils/moon.ts`) and the weather into a few CSS custom properties and data attributes. `scene.css` does all the drawing and moving from there.
+- The HTML is cached for a day, so it contains no time or weather. A small inline script, made from the source of those same functions, sets the sky before the first paint. They must therefore stay self-contained: no imports, no outside constants, no inner functions.
+- The browser fetches `/weather.json` after loading and every 15 minutes while the tab is visible. Without an answer the sky is clear and only the time is shown.
+- The dusting is drawn on the same trees as the ridges, as `ridge-*-snow.webp`: masks that `scene.css` fills with the color of the hour. They load only when there is snow.
+- Clouds, fog, rain and snow loop with CSS transforms, pause off-screen or on request, and stand still for `prefers-reduced-motion`.
+
+The nearest ridge is exactly the page's background color. The treeline in the footer is the next ridge closer.
+
+```bash
+node scripts/ridges/index.mjs   # redraws public/images/ridges/ and app/scene-light.css, prints the color tokens
+node scripts/portrait.mjs       # cuts the backdrop out of the portrait
+```
+
+Files in `public/images` are cached by browsers for a year, so give a changed image a new name once it has been deployed.
+
+The GitHub activity graph on the home page is read on the server from GitHub's public contributions page (`app/utils/github-contributions.ts`, no token). If GitHub is unreachable or changes its markup, the section is left out.
 
 ## Project Structure
 
 ```
 app/
-├── layouts/site.tsx    # Shared nav + footer + skip link around page routes
-├── components/         # ForestHero, BranchHeader, BlogShell, Navigation, Footer, ShareButtons, ...
-├── routes/             # home, about, contact, resume, blog, blog.post + sitemap/rss/robots/llms resources
+├── layouts/site.tsx    # Shared frame (SiteFrame) around page routes
+├── components/         # ForestScene, SiteFrame, PageHeader, PageSection, BlogShell, Navigation, Footer, ...
+├── routes/             # home, about, contact, resume, projects, blog, blog.post + sitemap/rss/robots/llms/weather resources
 ├── utils/              # blog-config, cache policies, seo (pageMeta/canonicalLink), structuredData
 └── __tests__/          # test suite
-scripts/                # new-post, validate-posts, og-image (plain Node ESM)
+scripts/                # new-post, validate-posts, og-image, portrait, ridges/ (plain Node ESM)
 content/blog/           # Markdown posts with frontmatter
-public/images/          # Post images and og-default.webp (WebP)
+public/images/          # Post images, og-default.webp, portrait, ridges/ (WebP)
 ```

@@ -1,99 +1,172 @@
 @import 'tailwindcss';
 @import './fonts.css';
+@import './scene.css';
+@import './markdown.css';
 
-/* Dark is only toggled inside the blog layout wrapper (see BlogShell). */
-@variant dark (&:where(.dark, .dark *));
-
-/* Cascadia Mist design tokens (see stitch_mawburn_pnw_forest_portfolio/mawburn_design_system.md) */
+/*
+ * Charcoal and amber. The colors come from scripts/ridges/palette.mjs, which also draws the
+ * forest, so the page background is exactly the nearest ridge and the footer the next one.
+ */
 @theme {
   --font-sans:
-    'Instrument Sans', 'Instrument Sans Fallback', ui-sans-serif, system-ui, sans-serif,
+    'National Park', 'National Park Fallback', ui-sans-serif, system-ui, sans-serif,
     'Apple Color Emoji', 'Noto Color Emoji';
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-forest-bg: #111a22;
-  --color-surface-dark: #182430;
-  --color-surface-card: #223344;
-  --color-surface-elevated: #2d4257;
-  --color-mist-subtle: #2a455a;
+  /* Only the site's own palette exists as utilities. */
+  --color-*: initial;
+  --color-ground: #171311;
+  --color-ground-deep: #0c0a08;
+  --color-text: #f6efe3;
+  --color-muted: #bcb1a2;
+  --color-amber: #f2b65b;
+  --color-cream: #f7ecd4;
+  --color-ink: #1e1815;
+  --color-ember: #a45714;
 
-  --color-moss-accent: #10b981;
-  --color-moss-bright: #34d399;
-  --color-forest-deep: #065f46;
-  --color-mist-fog: #38bdf8;
-  --color-mist-light: #7dd3fc;
+  /* GitHub's own dark theme contribution colors. */
+  --color-github-1: #0e4429;
+  --color-github-2: #006d32;
+  --color-github-3: #26a641;
+  --color-github-4: #39d353;
 
-  --color-text-primary: #e8f2f6;
-  --color-text-muted: #a2bac8;
+  /* phone: wider than a phone. cols: room for two columns. */
+  --breakpoint-phone: 32.5625rem;
+  --breakpoint-cols: 53.8125rem;
 
-  --color-border-subtle: #283c4f;
-  --color-border-light: #3b5770;
-
-  --radius-sm: 4px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-
-  --ease-surface: cubic-bezier(0.16, 1, 0.3, 1);
+  --spacing-nav: 5.25rem;
+  --spacing-gutter: clamp(24px, 4.5vw, 64px);
+  /* Space between the navigation and the title of every page. */
+  --spacing-top: clamp(16px, 1.6vw, 36px);
 }
 
 html {
   color-scheme: dark;
-  background-color: var(--color-forest-bg);
-  scroll-padding-top: 5rem;
+  background-color: var(--color-ground-deep);
+  /* Short pages have no scrollbar; keeping its track avoids a sideways jump between pages. */
+  overflow-y: scroll;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--color-text-primary);
-  background-color: var(--color-forest-bg);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-ground);
   -webkit-font-smoothing: antialiased;
 }
 
-::selection {
-  background-color: var(--color-moss-accent);
-  color: var(--color-forest-bg);
+/*
+ * The blog's light theme: the same roles in cream and ink. The header follows along, and the
+ * footer keeps its dark trees, now standing against the light page.
+ */
+:root:has([data-blog-theme]:not(.dark)) {
+  color-scheme: light;
+
+  body {
+    background-color: var(--color-cream);
+  }
+  .site-header,
+  main {
+    --color-ground: var(--color-cream);
+    --color-text: var(--color-ink);
+    --color-muted: #625245;
+    --color-amber: #8f4710;
+    color: var(--color-text);
+  }
 }
 
-/* Visible keyboard focus everywhere */
-:focus-visible {
-  outline: 2px solid var(--color-moss-bright);
-  outline-offset: 3px;
-  border-radius: 2px;
+::selection {
+  background-color: var(--color-amber);
+  color: var(--color-ground);
+}
+
+/* Visible keyboard focus everywhere. In a layer, so that components can adjust it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
 }
 
 .skip-link {
   position: absolute;
-  left: 1rem;
+  left: var(--spacing-gutter);
   top: -4rem;
   z-index: 100;
   padding: 0.5rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--color-moss-bright);
-  color: var(--color-forest-bg);
-  font-weight: 600;
+  border-radius: 8px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-weight: 700;
   transition: top 150ms ease-out;
 }
 .skip-link:focus {
   top: 1rem;
 }
 
-/* Gentle entrance for page content; transform/opacity only, disabled for reduced motion */
-@keyframes surface-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+/* The page's outer edges, shared by navigation, content and footer. */
+@utility wrap {
+  width: 100%;
+  max-width: 73rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Inner pages: titles and dates on the left, reading column on the right. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 3rem;
+
+  @variant cols {
+    grid-template-columns: minmax(0, 368fr) minmax(0, 624fr);
   }
 }
-.surface-enter {
-  animation: surface-enter 250ms var(--ease-surface) both;
+
+/* A link inside or beside text. */
+@utility text-link {
+  color: var(--color-amber);
+  text-decoration: underline 2px;
+  text-decoration-color: color-mix(in srgb, var(--color-amber) 50%, transparent);
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 150ms;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* A link that stands on its own: navigation, titles, filters. Underlined on hover or when current. */
+@utility plain-link {
+  text-decoration: none;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-amber);
+  text-underline-offset: 0.3em;
+
+  &:hover,
+  &[aria-current='page'] {
+    text-decoration-line: underline;
+  }
+}
+
+/* Drawn at the same scale as the home page picture, so it reads as part of the same forest. */
+.treeline {
+  height: max(clamp(188px, 14.7vw, 305px), 12.5vw);
+  position: relative;
+  overflow: hidden;
+}
+.treeline img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  aspect-ratio: 8;
+  transform: translateX(-50%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -104,84 +177,5 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* ---- Forest hero animation (compositor-only: transform + opacity) ---- */
-@keyframes sway-lg {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(1.4deg);
-  }
-}
-@keyframes sway-sm {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-1.1deg);
-  }
-}
-@keyframes mist-flow-1 {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes mist-flow-2 {
-  from {
-    transform: translateX(-15%);
-  }
-  to {
-    transform: translateX(-65%);
-  }
-}
-@keyframes subtle-rain {
-  0% {
-    transform: translateY(-20px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.3;
-  }
-  80% {
-    opacity: 0.4;
-  }
-  100% {
-    transform: translateY(180px);
-    opacity: 0;
-  }
-}
-
-.forest-hero .sway-lg,
-.forest-hero .sway-sm {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-}
-.forest-hero .sway-lg {
-  animation: sway-lg 13s ease-in-out infinite;
-}
-.forest-hero .sway-sm {
-  animation: sway-sm 17s ease-in-out infinite;
-}
-.forest-hero .mist-1 {
-  animation: mist-flow-1 36s linear infinite;
-}
-.forest-hero .mist-2 {
-  animation: mist-flow-2 26s linear infinite;
-}
-.forest-hero .rain-line {
-  animation: subtle-rain 3s linear infinite;
-}
-/* Paused by ForestHero when scrolled out of view or the tab is hidden */
-.forest-hero[data-paused='true'] * {
-  animation-play-state: paused !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .forest-hero * {
-    animation: none !important;
   }
 }

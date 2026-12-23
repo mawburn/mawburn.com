@@ -1,0 +1,108 @@
+/* Blog post text. Every color is a role from app.css, so both blog themes work. */
+.markdown {
+  --shade: color-mix(in oklab, var(--color-text) 8%, var(--color-ground));
+  --rule: color-mix(in oklab, var(--color-text) 22%, var(--color-ground));
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.markdown > * + * {
+  margin-top: 1.4em;
+}
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.markdown :is(h1, h2) {
+  font-size: 1.875rem;
+  margin-top: 1.7em;
+}
+.markdown h3 {
+  font-size: 1.5rem;
+  margin-top: 1.7em;
+}
+.markdown :is(h4, h5, h6) {
+  font-size: 1.1875rem;
+  margin-top: 1.7em;
+}
+.markdown :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: 0.7em;
+}
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown a {
+  @apply text-link;
+}
+.markdown strong {
+  font-weight: 700;
+}
+.markdown :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown li + li,
+.markdown li > :is(ul, ol) {
+  margin-top: 0.4em;
+}
+.markdown li::marker {
+  color: var(--color-muted);
+}
+.markdown blockquote {
+  padding-left: 1.25em;
+  border-left: 3px solid var(--rule);
+  color: var(--color-muted);
+}
+.markdown blockquote > * + * {
+  margin-top: 0.8em;
+}
+.markdown img {
+  border-radius: 8px;
+}
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin-block: 2.4em;
+}
+.markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--shade);
+}
+.markdown pre {
+  padding: 1.1em 1.25em;
+  border-radius: 8px;
+  background: var(--shade);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.markdown pre code {
+  padding: 0;
+  background: none;
+}
+/* A wide table scrolls on its own instead of widening the page. */
+.markdown table {
+  display: block;
+  overflow-x: auto;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.markdown :is(th, td) {
+  padding: 0.6em 1.5em 0.6em 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.markdown th {
+  font-weight: 700;
+}

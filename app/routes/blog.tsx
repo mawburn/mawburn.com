@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { Link, redirect } from 'react-router'
 
 import { BlogShell, BlogToolbar } from '~/components/BlogShell'
-import { BranchHeader } from '~/components/BranchHeader'
+import { PageHeader } from '~/components/PageHeader'
 import {
   ALL_CATEGORIES,
   BLOG_CATEGORIES,
@@ -69,70 +69,38 @@ export function headers({ parentHeaders }: Route.HeadersArgs) {
   return routeCacheHeaders(parentHeaders, cachePolicies.blogList)
 }
 
-const formatWordCount = (wordCount?: number) =>
-  wordCount ? `${wordCount.toLocaleString()} words` : undefined
-
 const BlogPostCard = memo(
   ({ post, showCategory }: { post: BlogPostMetadataWithUpdated; showCategory: boolean }) => (
-    <article className="border-b border-gray-200 dark:border-gray-700 pb-8 mb-8 last:mb-0">
-      <Link
-        to={`/blog/${post.slug}`}
-        className="block hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg p-4 -m-4 transition-colors"
-        prefetch="intent"
-      >
-        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2 hover:text-emerald-700 dark:hover:text-moss-bright transition-colors">
+    <article className="page-grid gap-y-2">
+      <h2 className="text-balance text-[1.625rem] font-bold leading-[1.2] tracking-[-0.01em] cols:col-start-2">
+        <Link to={`/blog/${post.slug}`} className="plain-link" prefetch="intent">
           {post.title}
-        </h2>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-gray-700 dark:text-gray-200 mb-3">
-          <time dateTime={datePart(post.date)}>{formatPublishDate(post.date)}</time>
-          {post.wordCount ? (
-            <>
-              <span aria-hidden="true">•</span>
-              <span>{formatWordCount(post.wordCount)}</span>
-            </>
-          ) : null}
-          <span aria-hidden="true">•</span>
-          <span>{post.readTime} min read</span>
-          {showCategory ? (
-            <>
-              <span aria-hidden="true">•</span>
-              <span className="font-medium text-emerald-700 dark:text-moss-bright">
-                {categoryLabel(post.category)}
-              </span>
-            </>
-          ) : null}
-        </div>
-        <p className="text-gray-600 dark:text-gray-300 mb-3">{post.excerpt}</p>
-        <div className="flex flex-wrap gap-2">
-          <span className="inline-block font-bold text-gray-700 dark:text-gray-200 text-xs whitespace-nowrap">
-            Tags:
-          </span>{' '}
-          <span className="inline-block text-gray-700 dark:text-gray-400 text-xs whitespace-nowrap">
-            {post.tags.join(', ')}
-          </span>
-        </div>
-      </Link>
+        </Link>
+      </h2>
+      <div className="flex flex-wrap gap-x-4 text-base text-muted cols:col-start-1 cols:row-span-2 cols:row-start-1 cols:flex-col cols:pt-1.5">
+        <time dateTime={datePart(post.date)}>{formatPublishDate(post.date)}</time>
+        <span>{post.readTime} min read</span>
+        {showCategory ? <span>{categoryLabel(post.category)}</span> : null}
+      </div>
+      <p className="mt-1 text-pretty cols:col-start-2">{post.excerpt}</p>
     </article>
   )
 )
 
 BlogPostCard.displayName = 'BlogPostCard'
 
-const pillClass =
-  'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors border-gray-300 text-gray-700 hover:border-emerald-700 hover:text-emerald-700 dark:border-gray-600 dark:text-gray-200 dark:hover:border-moss-bright dark:hover:text-moss-bright aria-[current=page]:border-emerald-700 aria-[current=page]:bg-emerald-700 aria-[current=page]:text-white dark:aria-[current=page]:border-moss-bright dark:aria-[current=page]:bg-moss-bright dark:aria-[current=page]:text-gray-900'
-
 function CategoryFilter({ categories, active }: { categories: string[]; active: string }) {
   // "All" leads the row, but the default category (bare /blog) stays the default selection.
   const ids = categories.length > 1 ? [ALL_CATEGORIES, ...categories] : categories
 
   return (
-    <nav aria-label="Post categories" className="mb-8">
-      <ul className="flex flex-wrap gap-2">
+    <nav aria-label="Post categories">
+      <ul className="flex flex-wrap gap-x-6">
         {ids.map(id => (
           <li key={id}>
             <Link
               to={categoryPath(id)}
-              className={pillClass}
+              className="plain-link block py-2.5 text-muted transition-colors hover:text-text aria-[current=page]:text-text"
               aria-current={id === active ? 'page' : undefined}
               preventScrollReset
             >
@@ -150,27 +118,24 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
   const isAll = active === ALL_CATEGORIES
 
   return (
-    <>
-      <BranchHeader eyebrow="Writing" title="Engineering Essays & Notes">
-        <p className="max-w-2xl text-base leading-relaxed text-text-muted">
+    <BlogShell>
+      <PageHeader title="Engineering Essays & Notes">
+        <p>
           Software engineering, web development, and the occasional tabletop game. All posts are
           written by me, though AI helps with proofreading and editing.
         </p>
-      </BranchHeader>
-      <BlogShell>
-        <BlogToolbar />
-        <CategoryFilter categories={categories} active={active} />
-        <h2 className="sr-only">{categoryLabel(active)} posts</h2>
-        {posts.length ? (
-          <div className="space-y-6">
-            {posts.map(post => (
-              <BlogPostCard key={post.slug} post={post} showCategory={isAll} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-gray-600 dark:text-gray-300">Nothing here yet.</p>
-        )}
-      </BlogShell>
-    </>
+        <BlogToolbar left={<CategoryFilter categories={categories} active={active} />} />
+      </PageHeader>
+      <h2 className="sr-only">{categoryLabel(active)} posts</h2>
+      {posts.length ? (
+        <div className="mt-12 space-y-14">
+          {posts.map(post => (
+            <BlogPostCard key={post.slug} post={post} showCategory={isAll} />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-12">Nothing here yet.</p>
+      )}
+    </BlogShell>
   )
 }

@@ -171,8 +171,6 @@ describe('Blog Route', () => {
       expect(screen.getByText('This is a test excerpt for post 1')).toBeInTheDocument()
       expect(screen.getByText('5 min read')).toBeInTheDocument()
 
-      expect(screen.getByText('react, typescript')).toBeInTheDocument()
-
       expect(screen.getByRole('button', { name: /Switch to/ })).toBeInTheDocument()
     })
 

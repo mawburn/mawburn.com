@@ -1,9 +1,9 @@
 @font-face {
-  font-family: 'Instrument Sans';
+  font-family: 'National Park';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/InstrumentSans-Variable.woff2') format('woff2');
+  src: url('/fonts/NationalPark-Variable.woff2') format('woff2');
 }
 
 @font-face {
@@ -22,12 +22,12 @@
   src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
 }
 
-/* Metric-adjusted system fallback so the swap to Instrument Sans causes no layout shift */
+/* Metric-adjusted system fallback so the swap to National Park causes no layout shift */
 @font-face {
-  font-family: 'Instrument Sans Fallback';
+  font-family: 'National Park Fallback';
   src: local('Arial');
-  size-adjust: 100.5%;
-  ascent-override: 93%;
-  descent-override: 24%;
+  size-adjust: 99%;
+  ascent-override: 104%;
+  descent-override: 30.3%;
   line-gap-override: 0%;
 }

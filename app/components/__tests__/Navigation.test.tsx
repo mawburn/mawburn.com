@@ -12,14 +12,14 @@ const renderAt = (path: string) =>
   )
 
 describe('Navigation', () => {
-  it('links to all five primary pages', () => {
+  it('links to every primary page, with the wordmark as the home link', () => {
     renderAt('/')
 
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
     expect(nav).toBeInTheDocument()
 
     const expected: Record<string, string> = {
-      Home: '/',
+      mawburn: '/',
       About: '/about',
       Blog: '/blog',
       Résumé: '/resume',
@@ -34,7 +34,7 @@ describe('Navigation', () => {
     renderAt('/about')
 
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Blog' })).not.toHaveAttribute('aria-current')
   })
 
   it('keeps Blog active on nested blog post routes', () => {

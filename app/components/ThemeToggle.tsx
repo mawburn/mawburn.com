@@ -5,7 +5,7 @@ import { useDarkMode } from '~/hooks/useDarkMode'
 function SunIcon() {
   return (
     <svg
-      className="h-4 w-4"
+      className="size-5"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -25,7 +25,7 @@ function SunIcon() {
 function MoonIcon() {
   return (
     <svg
-      className="h-4 w-4"
+      className="size-5"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -42,6 +42,9 @@ function MoonIcon() {
   )
 }
 
+const buttonClass =
+  'grid size-11 cursor-pointer place-items-center text-muted transition-colors hover:text-text'
+
 export function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
   const { isDarkMode, toggleDarkMode } = useDarkMode()
@@ -52,11 +55,8 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <button
-        className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-gray-300 bg-gray-100 px-2.5 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
-        aria-label="Toggle theme"
-      >
-        <div className="h-4 w-4" />
+      <button className={buttonClass} aria-label="Toggle theme">
+        <div className="size-5" />
       </button>
     )
   }
@@ -65,7 +65,7 @@ export function ThemeToggle() {
     <button
       onClick={toggleDarkMode}
       aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
-      className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-gray-300 bg-gray-100 px-2.5 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+      className={buttonClass}
     >
       {isDarkMode ? <SunIcon /> : <MoonIcon />}
     </button>

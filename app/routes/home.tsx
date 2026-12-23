@@ -1,5 +1,8 @@
+import { data } from 'react-router'
+
 import { getAllPostsMetadataWithUpdated } from '~/utils/blog-config'
 import { cachePolicies, routeCacheHeaders } from '~/utils/cache'
+import { fetchContributions } from '~/utils/github-contributions'
 import { canonicalLink, pageMeta } from '~/utils/seo'
 import { Welcome } from '~/welcome/welcome'
 
@@ -18,22 +21,38 @@ export function meta() {
   })
 }
 
+/** The home page only has room for the opening line; the blog shows excerpts in full. */
+const firstSentence = (text: string) => text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text
+
+/** Marks a page rendered without the graph, so it is not kept at the edge for a day. */
+const INCOMPLETE_HEADER = 'X-Incomplete'
+
 export async function loader() {
-  const posts = await getAllPostsMetadataWithUpdated()
-  return {
-    recentPosts: posts.slice(0, 3).map(({ slug, title, date, readTime }) => ({
-      slug,
-      title,
-      date,
-      readTime,
-    })),
-  }
+  const [posts, contributions] = await Promise.all([
+    getAllPostsMetadataWithUpdated(),
+    fetchContributions('mawburn'),
+  ])
+  const recentPosts = posts.slice(0, 3).map(({ slug, title, date, excerpt, category }) => ({
+    slug,
+    title,
+    date,
+    excerpt: firstSentence(excerpt),
+    category,
+  }))
+
+  return data(
+    { recentPosts, contributions },
+    contributions ? undefined : { headers: { [INCOMPLETE_HEADER]: '1' } }
+  )
 }
 
-export function headers({ parentHeaders }: Route.HeadersArgs) {
-  return routeCacheHeaders(parentHeaders, cachePolicies.blogList)
+export function headers({ parentHeaders, loaderHeaders }: Route.HeadersArgs) {
+  return routeCacheHeaders(
+    parentHeaders,
+    loaderHeaders.has(INCOMPLETE_HEADER) ? cachePolicies.incomplete : cachePolicies.blogList
+  )
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return <Welcome recentPosts={loaderData.recentPosts} />
+  return <Welcome {...loaderData} />
 }

@@ -119,7 +119,7 @@ describe('BlogPost Route', () => {
       expect(screen.getByText('Back to Blog')).toBeInTheDocument()
       expect(screen.getByText('Test Blog Post')).toBeInTheDocument()
       expect(screen.getByText('This is the blog post content')).toBeInTheDocument()
-      expect(screen.getByText('react, testing')).toBeInTheDocument()
+      expect(screen.getByText('Tags: react, testing')).toBeInTheDocument()
       expect(screen.getByText('5 min read')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Switch to/ })).toBeInTheDocument()
     })

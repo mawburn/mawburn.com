@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// `undefined` locale = the visitor's browser locale.
-const timeFormat = new Intl.DateTimeFormat(undefined, {
-  timeZone: 'America/Los_Angeles',
-  timeStyle: 'short',
-})
+import { formatPortlandTime } from '~/utils/portland-time'
 
 /**
  * Portland's current time, formatted in the visitor's locale (12/24h etc.).
@@ -19,7 +15,9 @@ export function PortlandTime() {
     return () => clearInterval(id)
   }, [])
 
-  const formatted = now ? timeFormat.format(now) : '\u00a0'
-
-  return <span className="inline-block min-w-[7.5ch] font-mono tabular-nums">{formatted}</span>
+  return (
+    <span className="tabular-nums whitespace-nowrap">
+      {now ? formatPortlandTime(now) : '\u00a0'}
+    </span>
+  )
 }

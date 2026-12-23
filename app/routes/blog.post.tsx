@@ -109,9 +109,6 @@ export function headers({ parentHeaders }: Route.HeadersArgs) {
   return routeCacheHeaders(parentHeaders, cachePolicies.blogPost)
 }
 
-const formatWordCount = (wordCount?: number) =>
-  wordCount ? `${wordCount.toLocaleString()} words` : undefined
-
 export default function BlogPost({ loaderData, params }: Route.ComponentProps) {
   const { post } = loaderData as { post: BlogPostWithUpdated }
   const url = `https://mawburn.com/blog/${params.slug}`
@@ -141,80 +138,40 @@ export default function BlogPost({ loaderData, params }: Route.ComponentProps) {
       <BlogShell>
         <BlogToolbar
           left={
-            <Link
-              to="/blog"
-              className="inline-flex items-center text-blue-600 transition-colors hover:text-blue-800 dark:text-blue-200 dark:hover:text-blue-100"
-            >
-              <svg
-                className="mr-2 h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                />
-              </svg>
+            <Link to="/blog" className="plain-link flex min-h-11 items-center text-muted">
               Back to Blog
             </Link>
           }
         />
 
-        <article className="prose prose-gray dark:prose-invert max-w-none">
-          <header className="mb-8">
-            <h1
-              className="text-4xl font-bold text-gray-900 dark:text-white mb-4"
-              style={{ fontSize: '2.25rem' }}
-            >
+        <article className="page-grid mt-6 gap-y-8">
+          <header className="contents">
+            <h1 className="max-w-[20em] text-balance text-[clamp(2.1rem,4.2vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.018em] cols:col-span-2">
               {post.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base text-gray-700 dark:text-gray-200 mb-4">
+            <div className="-mt-4 flex flex-wrap content-start gap-x-4 gap-y-1 text-base text-muted cols:mt-1 cols:flex-col">
               <time dateTime={publishedDay}>{formatPublishDate(post.date)}</time>
-              {post.wordCount ? (
-                <>
-                  <span aria-hidden="true">•</span>
-                  <span>{formatWordCount(post.wordCount)}</span>
-                </>
-              ) : null}
-              <span aria-hidden="true">•</span>
               <span>{post.readTime} min read</span>
+              <Link to={categoryPath(post.category)} className="plain-link">
+                {categoryLabel(post.category)}
+              </Link>
               {showUpdatedDate ? (
-                <span className="basis-full text-xs font-normal text-gray-500 dark:text-gray-400">
+                <span>
                   Updated <time dateTime={updatedDay}>{formatPublishDate(post.updated!)}</time>
                 </span>
               ) : null}
             </div>
-            <div className="flex flex-wrap items-center gap-2 mb-6">
-              <Link
-                to={categoryPath(post.category)}
-                className="rounded-full border border-emerald-700 px-2.5 py-0.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-700 hover:text-white dark:border-moss-bright dark:text-moss-bright dark:hover:bg-moss-bright dark:hover:text-gray-900"
-              >
-                {categoryLabel(post.category)}
-              </Link>
-              <span className="inline-block font-bold text-gray-700 dark:text-gray-200 text-xs">
-                Tags:
-              </span>{' '}
-              <span className="text-gray-600 dark:text-gray-400 text-xs">
-                {post.tags.join(', ')}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-gray-700 dark:text-gray-200 font-medium">Share:</span>
-              <ShareButtons title={post.title} url={`https://mawburn.com/blog/${post.slug}`} />
-            </div>
           </header>
 
-          <MarkdownContent html={post.content} />
+          <div>
+            <MarkdownContent html={post.content} />
+            <footer className="mt-14 space-y-3 text-base text-muted">
+              <p>Tags: {post.tags.join(', ')}</p>
+              <p>All posts are written by me, though AI helps with proofreading and editing.</p>
+              <ShareButtons title={post.title} url={`https://mawburn.com/blog/${post.slug}`} />
+            </footer>
+          </div>
         </article>
-
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-12">
-          All posts are written by me, though AI helps with proofreading and editing.
-        </p>
       </BlogShell>
     </>
   )

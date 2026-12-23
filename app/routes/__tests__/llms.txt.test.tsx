@@ -39,6 +39,7 @@ describe('llms.txt route', () => {
     expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8')
     expect(text).toContain('# Matt Burnett')
     expect(text).toContain('## Professional profile')
+    expect(text).toContain('[Side projects](https://mawburn.com/projects)')
     expect(text).toContain('## Selected work')
     expect(text).toContain('## Writing')
     expect(text).toContain('## Technical areas')
