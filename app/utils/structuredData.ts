@@ -175,9 +175,9 @@ export function generateProfilePageStructuredData() {
     '@type': 'ProfilePage',
     '@id': PROFILE_PAGE_ID,
     url: `${ORIGIN}/resume`,
-    name: 'Matt Burnett | Senior / Staff Software Engineer',
+    name: 'Matt Burnett | Senior Software Engineer',
     description:
-      'Senior and Staff-level software engineer with nearly 15 years of experience building full-stack products and high-scale systems with TypeScript, React, Node.js, Go, SQL, and cloud infrastructure. Former Shopify engineer.',
+      'Senior software engineer and technical leader with nearly 15 years building production web applications, developer platforms, and AI-powered systems. Former Shopify engineer.',
     mainEntity: generatePersonStructuredData(),
   }
 }

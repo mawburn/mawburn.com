@@ -20,7 +20,7 @@ const staticLlmsTextStart = `# Matt Burnett
 ## Selected work
 
 - Shopify: Senior Engineer from 2021–2026, working on Checkout Extensibility and later Developer AI.
-- Portaler: Open-source multi-tenant, real-time collaborative mapping platform for many separate Albion Online guilds/alliances that reached approximately 22,000 monthly active users while I operated it.
+- Portaler: Open-source multi-tenant, real-time collaborative mapping platform for many separate Albion Online guilds/alliances that reached approximately 23,000 monthly active users while I operated it.
 
 ## Writing
 
