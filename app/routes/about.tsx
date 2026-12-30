@@ -14,7 +14,7 @@ export function meta() {
   return pageMeta({
     title: 'About | Matt Burnett',
     description:
-      'Matt Burnett is a Senior Software Engineer in Portland, Oregon with nearly 15 years of full-stack experience, including five years at Shopify on Checkout Extensibility and internal AI tooling.',
+      'Matt Burnett is a Senior Software Engineer in Portland, Oregon with 15 years of full-stack experience, including five years at Shopify on Checkout Extensibility and internal AI tooling.',
     path: '/about',
     type: 'profile',
   })
@@ -39,9 +39,9 @@ export default function About() {
       <div className="wrap space-y-[clamp(3rem,5vw,4.5rem)] pb-8 pt-top">
         <PageHeader title="About">
           <p>
-            I&rsquo;m a software engineer in Portland, Oregon with nearly 15 years of experience
-            across the full stack. I focus on TypeScript, React, and Node.js, with plenty of Go,
-            SQL, APIs, and cloud infrastructure along the way.
+            I&rsquo;m a software engineer in Portland, Oregon with 15 years of experience across the
+            full stack. I focus on TypeScript, React, and Node.js, with plenty of Go, SQL, APIs, and
+            cloud infrastructure along the way.
           </p>
         </PageHeader>
 

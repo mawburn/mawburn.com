@@ -6,7 +6,7 @@ const baseUrl = 'https://mawburn.com'
 
 const staticLlmsTextStart = `# Matt Burnett
 
-> Senior / Staff software engineer with nearly 15 years of experience building full-stack products, high-scale systems, developer tooling, and software platforms.
+> Senior / Staff software engineer with 15 years of experience building full-stack products, high-scale systems, developer tooling, and software platforms.
 
 ## Professional profile
 

@@ -54,7 +54,7 @@ const meta = () => [
   {
     name: 'description',
     content:
-      'Senior/Staff-level software engineer with nearly 15 years building full-stack products and high-scale systems with TypeScript, React, Node.js, Go, SQL, and cloud infrastructure.',
+      'Senior/Staff-level software engineer with 15 years building full-stack products and high-scale systems with TypeScript, React, Node.js, Go, SQL, and cloud infrastructure.',
   },
   {
     name: 'keywords',

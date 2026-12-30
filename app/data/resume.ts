@@ -8,7 +8,7 @@ export const resumeProfile = {
   linkedinUrl: 'https://www.linkedin.com/in/burnettmatt/',
   githubUrl: 'https://github.com/mawburn',
   summary:
-    'Senior software engineer and technical leader with nearly 15 years building production web applications, developer platforms, and AI-powered systems. At Shopify, drove architecture for core Checkout Editor experiences and independently launched an internal AI platform used by thousands of employees. Combines hands-on engineering with technical direction, cross-team collaboration, and ownership of complex systems from concept through production.',
+    'Senior software engineer and technical leader with 15 years building production web applications, developer platforms, and AI-powered systems. At Shopify, drove architecture for core Checkout Editor experiences and independently launched an internal AI platform used by thousands of employees. Combines hands-on engineering with technical direction, cross-team collaboration, and ownership of complex systems from concept through production.',
   focus: ['Senior/Staff IC roles', 'Full-stack', 'Architecture', 'Developer Platforms'],
   knowsAbout: [
     'TypeScript',

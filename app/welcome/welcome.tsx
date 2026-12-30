@@ -73,8 +73,8 @@ export function Welcome({ recentPosts, contributions, report }: WelcomeProps) {
               </p>
             </div>
             <p className="self-end text-pretty text-[clamp(1.15rem,1.4vw,1.25rem)] leading-normal">
-              Nearly 15 years building software and platform systems, including more than five at
-              Shopify. Open to Senior and Staff roles.
+              15 years building software and platform systems, including more than five at Shopify.
+              Open to Senior and Staff roles.
             </p>
           </div>
           <ul className="mt-[clamp(24px,2.4vw,40px)] grid grid-cols-2 gap-3 cols:flex cols:gap-4">

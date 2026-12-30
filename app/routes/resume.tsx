@@ -22,7 +22,7 @@ export function meta() {
   return pageMeta({
     title: 'Matt Burnett | Senior Software Engineer',
     description:
-      'Senior software engineer and technical leader with nearly 15 years building production web applications, developer platforms, and AI-powered systems. Former Shopify engineer.',
+      'Senior software engineer and technical leader with 15 years building production web applications, developer platforms, and AI-powered systems. Former Shopify engineer.',
     path: '/resume',
     type: 'profile',
     keywords:

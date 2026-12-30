@@ -138,7 +138,7 @@ export function generatePersonStructuredData() {
     ],
     jobTitle: 'Senior / Staff Software Engineer',
     description:
-      'Senior/Staff-level software engineer with nearly 15 years of professional experience building full-stack products, high-scale systems, developer tooling, and software platforms.',
+      'Senior/Staff-level software engineer with 15 years of professional experience building full-stack products, high-scale systems, developer tooling, and software platforms.',
     knowsAbout: [
       'TypeScript',
       'React',
@@ -177,7 +177,7 @@ export function generateProfilePageStructuredData() {
     url: `${ORIGIN}/resume`,
     name: 'Matt Burnett | Senior Software Engineer',
     description:
-      'Senior software engineer and technical leader with nearly 15 years building production web applications, developer platforms, and AI-powered systems. Former Shopify engineer.',
+      'Senior software engineer and technical leader with 15 years building production web applications, developer platforms, and AI-powered systems. Former Shopify engineer.',
     mainEntity: generatePersonStructuredData(),
   }
 }
