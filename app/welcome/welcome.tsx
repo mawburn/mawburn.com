@@ -87,6 +87,9 @@ export function Welcome({ recentPosts, contributions }: WelcomeProps) {
           </ul>
         </section>
       </ForestScene>
+      <p className="wrap pt-5 text-pretty text-base text-muted">
+        Live from my back porch. The mountains are to scale. The trees wouldn&apos;t hold still.
+      </p>
 
       <div className="wrap space-y-[clamp(64px,7.4vw,112px)] pt-[clamp(20px,1.7vw,34px)]">
         {newest ? (

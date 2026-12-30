@@ -9,7 +9,7 @@ A personal portfolio site with blog built using modern web technologies.
 
 - **React Router v7** (renamed from Remix) - Full-stack React framework
 - **TailwindCSS v4** - Utility-first CSS framework
-- **Charcoal and amber design** - a drawn forest at dawn and a small warm palette, self-hosted National Park typeface (JetBrains Mono for code)
+- **Charcoal and amber design** - a drawn view of the real hills in natural colors, a small warm palette for everything else, self-hosted National Park typeface (JetBrains Mono for code)
 - **TypeScript** - Type-safe JavaScript
 - **Vitest** - Fast unit testing framework
 - **Cloudflare Workers** - Edge deployment platform
@@ -45,7 +45,7 @@ pnpm validate-posts                                      # frontmatter, filename
 
 Frontmatter: `title`, `date` (`'YYYY-MM-DD HH:mm'`, must match the filename), `excerpt` (becomes the meta description, 50–160 chars ideal), `category` (exactly one id from `content/blog/categories.json`; drives the filter buttons on `/blog`), `tags`, optional `image` and `updated`. Other commands:
 
-- `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-sunrise.webp`.
+- `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-two-mountains.webp`.
 - `node scripts/favicon.mjs` redraws the site icon (`favicon.svg` and `favicon.ico`).
 - Posts are bundled at build time, so publishing means committing and deploying (`pnpm deploy`).
 
@@ -57,12 +57,12 @@ Design tokens live in the `@theme` block of `app/app.css`; Tailwind's default co
 
 The site is dark. Only blog routes (`BlogShell`) offer a light theme, in the palette's cream and ink. The toggle sets or removes `dark` on the blog wrapper, and one rule in `app/app.css` then gives the color tokens their light values, so components need no `dark:` classes and other pages never read `localStorage.theme`. Blog post text is styled in `app/markdown.css`.
 
-The picture on the home page is `ForestScene` with `app/scene.css`: a view over five drawn ridges to Mount St. Helens, seen from Portland's west hills, at Portland's current time and in its current weather. The sun rises on the right and sets on the left, further out in winter and higher in summer. The moon has its real position, phase and tilt, and lights the night accordingly. The time stays beside the sun by day and the moon by night. The city lights come on after dark. A light dusting of snow stays on the trees for as long as `/weather.json` reports `snowCover`, also under a clear sky.
+The picture on the home page is `ForestScene` with `app/scene.css`: a view north-east over five drawn ridges to Mount St. Helens and, 22 degrees to its right, Mount Adams, seen from Portland's west hills. Their outlines, the skylines of the hills in between and the city follow elevation data and the map, on the one scale in `scripts/ridges/view.mjs`; only the trees are invented. It is shown at Portland's current time and in its current weather. The sun rises on the right and sets on the left, further out in winter and higher in summer. The moon has its real position, phase and tilt, and lights the night accordingly. The time stays beside the sun by day and the moon by night. The phase is named under the time at night. Its colors are natural: blue with distance, evergreen closer by, gray in bad weather, and darkening towards the viewer down to the page's own charcoal. The city lights come on after dark: North and Northeast Portland and Vancouver, placed from the map in `lights.mjs`, in the white, amber, red, green and blue of real lamps. The farther ones twinkle a little. Gusts of wind cross the nearer trees from time to time. A light dusting of snow stays on the trees for as long as `/weather.json` reports `snowCover`, also under a clear sky.
 
 - `app/components/scene/sky-view.ts` turns the position of the sun (`app/utils/sky.ts`), the moon (`app/utils/moon.ts`) and the weather into a few CSS custom properties and data attributes. `scene.css` does all the drawing and moving from there.
 - The HTML is cached for a day, so it contains no time or weather. A small inline script, made from the source of those same functions, sets the sky before the first paint. They must therefore stay self-contained: no imports, no outside constants, no inner functions.
 - The browser fetches `/weather.json` after loading and every 15 minutes while the tab is visible. Without an answer the sky is clear and only the time is shown.
-- The dusting is drawn on the same trees as the ridges, as `ridge-*-snow.webp`: masks that `scene.css` fills with the color of the hour. They load only when there is snow.
+- The dusting is drawn on the same trees as the ridges, as `hill-*-snow.webp`: masks that `scene.css` fills with the color of the hour. They load only when there is snow.
 - Clouds, fog, rain and snow loop with CSS transforms, pause off-screen or on request, and stand still for `prefers-reduced-motion`.
 
 The nearest ridge is exactly the page's background color. The treeline in the footer is the next ridge closer.
@@ -87,5 +87,5 @@ app/
 └── __tests__/          # test suite
 scripts/                # new-post, validate-posts, og-image, portrait, ridges/ (plain Node ESM)
 content/blog/           # Markdown posts with frontmatter
-public/images/          # Post images, og-sunrise.webp, portrait, ridges/ (WebP)
+public/images/          # Post images, og-two-mountains.webp, portrait, ridges/ (WebP)
 ```

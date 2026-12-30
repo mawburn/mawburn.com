@@ -59,12 +59,7 @@ export function ForestScene({ children }: { children: ReactNode }) {
   const condition = weather?.condition ?? null
 
   const heavens = useMemo(() => now && { sky: skyAt(now), moon: moonAt(now) }, [now])
-  const moonInWords =
-    heavens?.moon.isUp &&
-    !heavens.sky.isDay &&
-    (condition === null || condition === 'clear' || condition === 'partly-cloudy')
-      ? describeMoon(heavens.moon)
-      : null
+  const moonInWords = heavens && !heavens.sky.isDay ? describeMoon(heavens.moon) : null
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -115,7 +110,7 @@ export function ForestScene({ children }: { children: ReactNode }) {
           <span className="sr-only">Portland now: </span>
           <time dateTime={portlandDateTime(now)}>{formatPortlandTime(now)}</time>{' '}
           {weather ? <span>{describe(weather)}</span> : null}
-          {moonInWords ? <span className="sr-only"> {moonInWords}</span> : null}
+          {moonInWords ? <span className="moon-phase">{moonInWords}</span> : null}
         </p>
       ) : null}
       {children}

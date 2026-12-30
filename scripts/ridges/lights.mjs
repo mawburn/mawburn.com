@@ -1,62 +1,210 @@
-/** Draws the lights of a far-off city in the valley, as a small SVG in the drawing's own units. */
-import { createRandom, lerp } from './noise.mjs'
+/**
+ * Draws the lights of the city as a small SVG in the drawing's own units.
+ *
+ * Every lamp has a place on the map and is seen from Portland's west hills, on the same scale as the
+ * mountains in scene.css. Downtown is out of view to the right. What shows is the industrial flats
+ * and the river through a gap in the hills, North and Northeast Portland behind them, then the dark
+ * lowlands along the Columbia with the airport, and the thin line of Vancouver, Washington.
+ */
+import { clamp, createRandom, lerp } from './noise.mjs'
 import { hex, LAMP_GLOW, LAMPS } from './palette.mjs'
+import { across, HEIGHT, height, SKYLINES, WIDTH } from './view.mjs'
 
-const WIDTH = 2560
-const HEIGHT = 640
+/** The viewpoint, roughly, and how high it is in meters. */
+const VIEW = { north: 45.52, east: -122.74, up: 299 }
+const KM_NORTH = 111.2
+const KM_EAST = 77.9
 
-/** Middle and half size of the cluster. It lies behind ridge-2 and in front of ridge-1. */
-const CITY = { x: 1765, y: 287, rx: 165, ry: 9 }
-const COUNT = 58
-
+const degrees = v => (v * 180) / Math.PI
 const round = v => Math.round(v * 10) / 10
+
+/** The direction of a lamp, its degrees above eye level, and how far away it is. */
+function project(north, east, up) {
+  const n = (north - VIEW.north) * KM_NORTH
+  const e = (east - VIEW.east) * KM_EAST
+  const km = Math.hypot(n, e)
+  const curve = ((km * km * 1000) / (2 * 6371)) * 0.87
+  const dip = degrees(Math.atan((VIEW.up - up + curve) / (km * 1000)))
+  return { bearing: degrees(Math.atan2(e, n)), up: -dip, km }
+}
+
+/** Whether the hill across the valley leaves a lamp in view. */
+function isInView({ bearing, up }) {
+  const after = SKYLINES.acrossTheValley.findIndex(([at]) => at > bearing)
+  if (after < 1) return false
+  const [a, b] = [SKYLINES.acrossTheValley[after - 1], SKYLINES.acrossTheValley[after]]
+  return up > lerp(a[1], b[1], (bearing - a[0]) / (b[0] - a[0]))
+}
+
+/** Streets as [from north, from east, to north, to east], and how many lamps show on each. */
+const STREETS = [
+  // North to south: Greeley, Interstate, MLK, 15th, 33rd, 42nd, 60th, 82nd.
+  { line: [45.552, -122.697, 45.58, -122.7], lamps: 24 },
+  { line: [45.54, -122.681, 45.584, -122.687], lamps: 49 },
+  { line: [45.535, -122.6616, 45.584, -122.6616], lamps: 49 },
+  { line: [45.535, -122.651, 45.576, -122.651], lamps: 34 },
+  { line: [45.535, -122.631, 45.576, -122.631], lamps: 24 },
+  { line: [45.54, -122.62, 45.576, -122.62], lamps: 23 },
+  { line: [45.54, -122.602, 45.57, -122.602], lamps: 19 },
+  { line: [45.54, -122.579, 45.572, -122.579], lamps: 19 },
+  // West to east: Fremont, Killingsworth, Rosa Parks, Lombard.
+  { line: [45.548, -122.675, 45.548, -122.58], lamps: 46 },
+  { line: [45.5627, -122.697, 45.5627, -122.57], lamps: 65 },
+  { line: [45.5699, -122.7, 45.5699, -122.655], lamps: 27 },
+  { line: [45.577, -122.72, 45.577, -122.6], lamps: 53 },
+]
+
+/** How often each color of palette.mjs appears, by kind of place. */
+const MIXES = {
+  street: { white: 0.5, sodium: 0.24, warm: 0.17, red: 0.06, green: 0.03 },
+  homes: { warm: 0.5, white: 0.27, sodium: 0.2, red: 0.03 },
+  industry: { sodium: 0.42, white: 0.42, warm: 0.1, red: 0.06 },
+  airport: { blue: 0.6, white: 0.25, green: 0.08, red: 0.07 },
+}
+
+/** Neighborhoods as [south, west, north, east], their height, and how many lamps show in each. */
+const AREAS = [
+  // Through the gap: the industrial flats on this side of the river, and Albina on the other.
+  { box: [45.534, -122.715, 45.55, -122.69], up: 12, lamps: 170, kind: 'industry' },
+  { box: [45.534, -122.69, 45.55, -122.672], up: 25, lamps: 110, kind: 'industry' },
+  { box: [45.548, -122.7, 45.58, -122.58], up: 55, lamps: 209 },
+  // The lowlands stay dark but for a few warehouses, the airport and the interstate.
+  { box: [45.586, -122.7, 45.6, -122.58], up: 6, lamps: 24, kind: 'industry' },
+  { box: [45.586, -122.612, 45.592, -122.575], up: 8, lamps: 34, kind: 'airport' },
+  // Vancouver: its waterfront, and the suburbs behind it.
+  { box: [45.618, -122.69, 45.632, -122.6], up: 30, lamps: 84 },
+  { box: [45.632, -122.69, 45.7, -122.52], up: 75, lamps: 122 },
+]
 
 function placeLamps(random) {
   const lamps = []
-  // Best of a few tries keeps the lights from touching, without lining them up.
-  while (lamps.length < COUNT) {
-    let best
-    for (let i = 0; i < 5; i++) {
-      const side = random() < 0.5 ? -1 : 1
-      const x = side * Math.pow(random(), 1.45)
-      const y = (random() + random() - 1) * (1 - 0.55 * Math.abs(x))
-      const lamp = { x: CITY.x + x * CITY.rx, y: CITY.y + y * CITY.ry, far: Math.abs(x) }
-      const room = Math.min(
-        20,
-        ...lamps.map(other => Math.hypot(other.x - lamp.x, (other.y - lamp.y) * 1.6))
-      )
-      if (!best || room > best.room) best = { ...lamp, room }
+  const add = (north, east, up, kind) => {
+    const lamp = project(north, east, up)
+    if (!isInView(lamp)) return
+    const near = clamp((15 - lamp.km) / 11)
+    lamps.push({ x: across(lamp.bearing), y: height(lamp.up), near, kind })
+  }
+  for (const { line, lamps: count } of STREETS) {
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5 + 0.7 * (random() - 0.5)) / count
+      const stray = 0.0006 * (random() - 0.5)
+      add(lerp(line[0], line[2], t) + stray, lerp(line[1], line[3], t) + stray, 55, 'street')
     }
-    lamps.push(best)
+  }
+  for (const { box, up, lamps: count, kind = 'homes' } of AREAS) {
+    for (let i = 0; i < count; i++) {
+      add(lerp(box[0], box[2], random()), lerp(box[1], box[3], random()), up, kind)
+    }
   }
   return lamps
 }
 
-export function drawLights() {
-  const random = createRandom(503)
-  const dots = LAMPS.map(() => '')
-  let halos = ''
-  placeLamps(random).forEach((lamp, i) => {
-    const bright = i % 9 === 0 && lamp.far < 0.7
-    const radius = bright ? 1.25 : lerp(0.95, 0.7, lamp.far) * lerp(0.85, 1.1, random())
-    const opacity = bright ? 1 : lerp(0.85, 0.4, lamp.far) * lerp(0.6, 1, random())
-    const tone = bright ? 2 : random() < 0.62 ? 0 : random() < 0.7 ? 1 : 2
-    const spot = `cx="${round(lamp.x)}" cy="${round(lamp.y)}"`
-    dots[tone] += `<circle ${spot} r="${radius.toFixed(2)}" opacity="${opacity.toFixed(2)}"/>`
-    if (bright || lamp.far < 0.45) {
-      halos += `<circle ${spot} r="${bright ? 6 : 3.6}"${bright ? '' : ' opacity=".5"'}/>`
-    }
-  })
-  const stop = (offset, opacity) =>
-    `<stop offset="${offset}" stop-color="${hex(LAMP_GLOW)}" stop-opacity="${opacity}"/>`
-  const glow = `<radialGradient id="glow">${stop(0, 0.26)}${stop(0.35, 0.17)}${stop(0.7, 0.05)}${stop(1, 0)}</radialGradient>`
-  const halo = `<radialGradient id="halo">${stop(0, 0.55)}${stop(0.4, 0.18)}${stop(1, 0)}</radialGradient>`
+/**
+ * Air between flickers a distant lamp: most of the far ones, few of the near ones. Each of these
+ * gets one of several layers, which scene.css dims at unrelated moments.
+ */
+const FAR = 0.35
+const FAR_LAYERS = 3
+/** The band below eye level that holds every lamp, so that the layers stay small. */
+const BAND = { top: 192, height: 256 }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">
-${glow}${halo}
-<ellipse cx="${CITY.x}" cy="${CITY.y - 6}" rx="${Math.round(CITY.rx * 1.5)}" ry="46" fill="url(#glow)"/>
-<g fill="url(#halo)">${halos}</g>
-${dots.map((d, i) => `<g fill="${hex(LAMPS[i])}">${d}</g>`).join('\n')}
+function twinkleLayer(near, random) {
+  const isFar = near < FAR
+  if (random() >= (isFar ? 0.7 : 0.16)) return 0
+  return isFar ? 1 + Math.floor(random() * FAR_LAYERS) : FAR_LAYERS + 1
+}
+
+function pick(mix, luck) {
+  let sum = 0
+  return Object.keys(mix).find(color => (sum += mix[color]) > luck) ?? Object.keys(mix)[0]
+}
+
+/** Dots of a round pen, each placed from the one before to keep the file small. */
+function dots(places) {
+  let from = [0, 0]
+  return places
+    .sort((a, b) => a[0] - b[0])
+    .map(([x, y], i) => {
+      const [dx, dy] = [round(x - from[0]), round(y - from[1])]
+      from = [x, y]
+      return `${i ? 'm' : 'M'}${dx}${dy < 0 ? '' : ' '}${dy}h0`
+    })
+    .join('')
+}
+
+const paths = pens =>
+  `<g stroke="${hex(LAMPS.white)}" stroke-linecap="round">${[...pens].map(([pen, places]) => `<path ${pen} d="${dots(places)}"/>`).join('')}</g>`
+
+const svg = (top, height, content) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${WIDTH} ${height}" width="${WIDTH}" height="${height}">
+${content}
 </svg>
 `
+
+/**
+ * Lamps are dots of a round pen, sorted into a few pens by color, width and strength. Returns the
+ * files by name: the steady lights and the layers that twinkle over them.
+ */
+export function drawLights() {
+  const random = createRandom(503)
+  // Its own numbers, so that choosing layers moves and recolors no lamp.
+  const flicker = createRandom(911)
+  const layers = Array.from({ length: FAR_LAYERS + 2 }, () => new Map())
+  const halos = {}
+  for (const { x, y, near, kind } of placeLamps(random)) {
+    const isStreet = kind === 'street'
+    const lamp = pick(MIXES[kind], random())
+    // Far away no single lamp stands out.
+    const isBright = near > 0.3 && random() < (isStreet ? 0.13 : 0.06)
+    const width = isBright ? lerp(2.2, 3.8, near) : lerp(1.4, 2.8, near) * lerp(0.8, 1.15, random())
+    const strength = isBright ? 1 : lerp(0.85, 1, near) * (isStreet ? 1 : 0.8)
+    const opacity = strength.toFixed(1) === '1.0' ? '' : ` opacity="${strength.toFixed(1)}"`
+    // The commonest color is the group's.
+    const color = lamp === 'white' ? '' : `stroke="${hex(LAMPS[lamp])}" `
+    const pen = `${color}stroke-width="${width.toFixed(1)}"${opacity}`
+    // A lamp with a halo stays steady with it.
+    const pens = layers[isBright ? 0 : twinkleLayer(near, flicker)]
+    if (!pens.has(pen)) pens.set(pen, [])
+    pens.get(pen).push([round(x), round(y)])
+    if (isBright) {
+      halos[lamp] =
+        `${halos[lamp] ?? ''}<circle cx="${round(x)}" cy="${round(y)}" r="${round(lerp(6, 12, near))}"/>`
+    }
+  }
+  const fade = (id, color, stops) =>
+    `<radialGradient id="${id}">${stops.map(([offset, opacity]) => `<stop offset="${offset}" stop-color="${hex(color)}" stop-opacity="${opacity}"/>`).join('')}</radialGradient>`
+  const glow = fade('glow', LAMP_GLOW, [
+    [0, 0.36],
+    [0.35, 0.24],
+    [0.7, 0.07],
+    [1, 0],
+  ])
+  const halo = Object.keys(halos)
+    .map(lamp =>
+      fade(lamp, LAMPS[lamp], [
+        [0, 0.5],
+        [0.4, 0.17],
+        [1, 0],
+      ])
+    )
+    .join('')
+  const halosByColor = Object.entries(halos)
+    .map(([lamp, circles]) => `<g fill="url(#${lamp})">${circles}</g>`)
+    .join('')
+
+  const [steady, ...twinkling] = layers
+  const files = {
+    'portland-lights.svg': svg(
+      0,
+      HEIGHT,
+      `${glow}${halo}
+<ellipse cx="1800" cy="296" rx="800" ry="110" fill="url(#glow)"/>
+${halosByColor}
+${paths(steady)}`
+    ),
+  }
+  twinkling.forEach((pens, i) => {
+    files[`portland-lights-twinkle-${i + 1}.svg`] = svg(BAND.top, BAND.height, paths(pens))
+  })
+  return files
 }

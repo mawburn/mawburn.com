@@ -4,7 +4,7 @@
  *
  *   pnpm og-image                 # create images for every post that has none
  *   pnpm og-image <slug>          # (re)create images for one post
- *   pnpm og-image --default       # (re)create public/images/og-sunrise.webp
+ *   pnpm og-image --default       # (re)create public/images/og-two-mountains.webp
  *   pnpm og-image --force         # regenerate everything
  *
  * Output matches the blog engine's variants: {slug}.webp (1200x630),
@@ -19,10 +19,12 @@ import satori from 'satori'
 import sharp from 'sharp'
 
 import { IMAGES_DIR, loadPosts } from './lib/posts.mjs'
+import { drawLayers } from './ridges/forest.mjs'
+import { lerp } from './ridges/noise.mjs'
 import { COLORS, hex, LIGHTS, mix, rgb, SKIES } from './ridges/palette.mjs'
 
 /** Named after its picture: browsers and social sites keep it by name, so a new look needs a new one. */
-const DEFAULT_IMAGE = 'og-sunrise'
+const DEFAULT_IMAGE = 'og-two-mountains'
 const WIDTH = 1200
 const HEIGHT = 630
 /** The drawing is four times as wide as high. Its foot melts into the ground below it. */
@@ -38,6 +40,41 @@ const fonts = await Promise.all(
     data: await readFile(path.join(here, 'fonts', `NationalPark-${weight}.woff`)),
   }))
 )
+
+const times = (a, b) =>
+  a.map(row => b[0].map((_, i) => row.reduce((sum, v, j) => sum + v * b[j][i], 0)))
+
+/** The CSS filters sepia, saturate and hue-rotate, in this order, as one color matrix. */
+function filters({ sepia, saturate, turn }) {
+  const luma = [0.213, 0.715, 0.072]
+  const blend = t => [0, 1, 2].map(i => luma.map((v, j) => lerp(v, i === j ? 1 : 0, t)))
+  const old = [
+    [0.393, 0.769, 0.189],
+    [0.349, 0.686, 0.168],
+    [0.272, 0.534, 0.131],
+  ].map((row, i) => row.map((v, j) => lerp(i === j ? 1 : 0, v, sepia)))
+  const angle = (turn * Math.PI) / 180
+  const sines = [
+    [-0.213, -0.715, 0.928],
+    [0.143, 0.14, -0.283],
+    [-0.787, 0.715, 0.072],
+  ]
+  const rotate = blend(Math.cos(angle)).map((row, i) =>
+    row.map((v, j) => v + Math.sin(angle) * sines[i][j])
+  )
+  return times(rotate, times(blend(saturate), old))
+}
+
+/** How scene.css warms each layer while the sun is low. The nearest ridge keeps its color. */
+const LOW_SUN = {
+  mountain: { sepia: 0.5, saturate: 1.5, turn: -14 },
+  hills: [
+    { sepia: 0.55, saturate: 1.7, turn: -26 },
+    { sepia: 0.5, saturate: 1.6, turn: -24 },
+    { sepia: 0.4, saturate: 1.4, turn: -18 },
+    { sepia: 0.3, saturate: 1.2, turn: -10 },
+  ],
+}
 
 /** The home page at sunrise, from the layers drawn by scripts/ridges. */
 async function drawScene() {
@@ -66,19 +103,65 @@ async function drawScene() {
     <circle cx="${sun.x}" cy="${sun.y}" r="19" fill="${hex(LIGHTS.core[0])}"/>
   </svg>`
 
-  const layer = (name, width) =>
-    sharp(path.join(IMAGES_DIR, 'ridges', `${name}.webp`))
+  const layer = async (name, width, light) => {
+    const picture = await sharp(path.join(IMAGES_DIR, 'ridges', `${name}.webp`))
       .resize(width)
       .toBuffer()
-  const mountain = await layer('helens-right', 340)
-  const ridges = await Promise.all([1, 2, 3, 4, 5].map(n => layer(`ridge-${n}-2000`, WIDTH)))
+    return light ? sharp(picture).recomb(filters(light)).toBuffer() : picture
+  }
+  // As wide, as high and as far apart as in scene.css.
+  const mountainWidth = Math.round(SCENE * 0.46)
+  const mountains = await Promise.all(
+    [
+      ['st-helens-right', -0.5, 0.706],
+      ['mt-adams-right', 0.5, 0.702],
+    ].map(async ([name, side, foot]) => ({
+      input: await layer(name, mountainWidth, LOW_SUN.mountain),
+      left: Math.round(WIDTH * 0.475 + (side * 3.16 - 0.5) * mountainWidth),
+      top: Math.round(y(foot) - (mountainWidth * 264) / 1360),
+    }))
+  )
+  // The trees that sway on the page are not in the pictures of their ridges but on sheets.
+  const scale = WIDTH / 2560
+  const drawings = drawLayers()
+  const standTrees = async n => {
+    const wind = drawings[`hill-${n}`].wind
+    if (!wind) return []
+    const width = Math.round(wind.width * scale)
+    const trees = await layer(`hill-${n}-wind`, width, LOW_SUN.hills[n - 1])
+    const { height } = await sharp(trees).metadata()
+    return Promise.all(
+      wind.sprites.map(async ({ x, y, w, h, ax, ay }) => {
+        const left = Math.round(ax * scale)
+        const top = Math.round(ay * scale)
+        return {
+          input: await sharp(trees)
+            .extract({
+              left,
+              top,
+              width: Math.min(Math.round(w * scale), width - left),
+              height: Math.min(Math.round(h * scale), height - top),
+            })
+            .toBuffer(),
+          left: Math.round(x * scale),
+          top: FOOT - SCENE + Math.round(y * scale),
+        }
+      })
+    )
+  }
+  const ridges = await Promise.all(
+    [1, 2, 3, 4, 5].map(async n => {
+      const input = await layer(`hill-${n}-2000`, WIDTH, LOW_SUN.hills[n - 1])
+      return [...(await standTrees(n)), { input, left: 0, top: FOOT - SCENE }]
+    })
+  )
   const ground = { r: 0, g: 0, b: 0, alpha: 1 }
   ;[ground.r, ground.g, ground.b] = rgb(COLORS.ground)
 
   return sharp(Buffer.from(sky))
     .composite([
-      { input: mountain, left: 190, top: Math.round(y(0.7)) - 66 },
-      ...ridges.map(input => ({ input, left: 0, top: FOOT - SCENE })),
+      ...mountains,
+      ...ridges.flat(),
       {
         input: {
           create: { width: WIDTH, height: HEIGHT - FOOT + 1, channels: 4, background: ground },

@@ -103,22 +103,23 @@ describe('ForestScene', () => {
     expect(scene().dataset.label).toMatch(/moon$/)
   })
 
-  it('names the phase of the moon for screen readers on clear nights', async () => {
-    // 8 PM, one day before full moon.
-    vi.setSystemTime(new Date('2026-12-23T04:00:00Z'))
-    render(<ForestScene>words</ForestScene>)
-    await advance()
-    expect(screen.getByText('Full moon')).toHaveClass('sr-only')
-  })
-
-  it('does not name the moon by day or behind clouds', async () => {
+  it('names the phase of the moon at night in any weather, not by day', async () => {
     answer({ condition: 'cloudy', label: 'Cloudy', temperatureF: 40, snowCover: false })
     render(<ForestScene>words</ForestScene>)
+    await advance()
     expect(screen.queryByText(/ moon$/)).not.toBeInTheDocument()
 
+    // 8 PM, one day before full moon.
     vi.setSystemTime(new Date('2026-12-23T04:00:00Z'))
     await advance(MINUTE)
-    expect(screen.queryByText(/ moon$/)).not.toBeInTheDocument()
+    expect(screen.getByText('Full moon')).not.toHaveClass('sr-only')
+  })
+
+  it('names the new moon although there is none to see', async () => {
+    vi.setSystemTime(new Date('2026-12-09T06:00:00Z'))
+    render(<ForestScene>words</ForestScene>)
+    await advance()
+    expect(screen.getByText('New moon')).toBeInTheDocument()
   })
 
   it('rests in a hidden tab and catches up when it comes back', async () => {

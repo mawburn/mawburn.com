@@ -115,7 +115,7 @@ export function drawLight() {
     'sky-gold': sky(SKIES.gold),
     'sky-day': sky(SKIES.day),
     'sky-dawn': sky(SKIES.dawn),
-    'sky-snow': sky(SKIES.snow),
+    'sky-gray': sky(SKIES.gray),
     'sky-copper': sky(SKIES.copper),
     'sky-night': sky(SKIES.night),
     'sky-moonless': sky(SKIES.moonless),

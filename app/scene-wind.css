@@ -1,0 +1,106 @@
+/*
+ * ---- Wind in the trees (transforms only) ----
+ * A gust works its way across as each tree starts a little after its neighbor, leaning from the
+ * foot so that the tip goes furthest. Two trains of gusts cross: strong ones from the left, and
+ * on the element inside weaker, slower ones from the right. Their periods do not line up, so the
+ * pattern takes ten minutes to come around, with calm in between.
+ */
+.wind,
+.sway,
+.sway > div,
+.sway-tree {
+  position: absolute;
+}
+.wind,
+.sway > div,
+.sway-tree {
+  inset: 0;
+}
+.sway {
+  animation: gust 19s ease-in-out infinite;
+  animation-delay: calc(var(--at) * 3.4s - 19s);
+}
+.sway > div {
+  transform-origin: inherit;
+  animation: breeze 31s ease-in-out infinite;
+  animation-delay: calc(var(--at) * -6s - 18s);
+}
+.wind-4 .sway-tree {
+  background-image: url('/images/ridges/hill-4-wind.webp');
+}
+.wind-5 .sway-tree {
+  background-image: url('/images/ridges/hill-5-wind.webp');
+}
+.wind-4 .dusting {
+  mask-image: url('/images/ridges/hill-4-wind-snow.webp');
+}
+.wind-5 .dusting {
+  mask-image: url('/images/ridges/hill-5-wind-snow.webp');
+}
+@keyframes gust {
+  0%,
+  8%,
+  36%,
+  57%,
+  81%,
+  100% {
+    transform: skewX(0deg);
+  }
+  13% {
+    transform: skewX(-1.6deg);
+  }
+  17% {
+    transform: skewX(-0.6deg);
+  }
+  21% {
+    transform: skewX(-1.2deg);
+  }
+  28% {
+    transform: skewX(0.3deg);
+  }
+  32% {
+    transform: skewX(-0.15deg);
+  }
+  63% {
+    transform: skewX(-0.8deg);
+  }
+  67% {
+    transform: skewX(-0.2deg);
+  }
+  71% {
+    transform: skewX(-0.55deg);
+  }
+  76% {
+    transform: skewX(0.15deg);
+  }
+}
+@keyframes breeze {
+  0%,
+  10%,
+  42%,
+  100% {
+    transform: skewX(0deg);
+  }
+  17% {
+    transform: skewX(0.9deg);
+  }
+  22% {
+    transform: skewX(0.25deg);
+  }
+  27% {
+    transform: skewX(0.65deg);
+  }
+  35% {
+    transform: skewX(-0.2deg);
+  }
+}
+
+.scene[data-paused='true'] :is(.sway, .sway > div) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .sway > div {
+    animation: none;
+  }
+}

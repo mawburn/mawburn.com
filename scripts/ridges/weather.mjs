@@ -88,8 +88,8 @@ function snow() {
 }
 
 export const drawWeather = () => ({
-  'cloud-lit': clouds({ colors: CLOUDS.lit, offset: 0, cover: 0.49, rows: 4.2 }),
-  'cloud-dark': clouds({ colors: CLOUDS.dark, offset: 31, cover: 0.44, rows: 3.2 }),
-  rain: rain(),
-  snow: snow(),
+  'clouds-lit': clouds({ colors: CLOUDS.lit, offset: 0, cover: 0.49, rows: 4.2 }),
+  'clouds-dark': clouds({ colors: CLOUDS.dark, offset: 31, cover: 0.44, rows: 3.2 }),
+  raindrops: rain(),
+  snowflakes: snow(),
 })

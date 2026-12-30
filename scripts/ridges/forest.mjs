@@ -1,9 +1,8 @@
 /** Draws the forested ridges as SVG strings: every tree is a jagged path of its own. */
 import { clamp, createRandom, lerp, lineNoise } from './noise.mjs'
 import { COLORS, hex, mix, RIDGES } from './palette.mjs'
-
-const WIDTH = 2560
-const HEIGHT = 640
+import { across, HEIGHT, height as heightOf, SKYLINES, WIDTH } from './view.mjs'
+import { loosen, pack, sheet } from './wind.mjs'
 
 let random = createRandom(1)
 const between = (a, b) => a + (b - a) * random()
@@ -205,7 +204,7 @@ function row(
     const options = { bare: sunk * 0.72, load }
     if (slim) options.slim = between(...slim)
     if (random() < 0.03) options.snag = true
-    trees.push(fir(x, line(x) + height * sunk, height, options))
+    trees.push(Object.assign(fir(x, line(x) + height * sunk, height, options), { x }))
     x += gap * between(0.45, 1.55) * lerp(0.75, 1.1, scaleAt(x))
   }
   return trees
@@ -231,8 +230,13 @@ function snowOn(trees) {
 }
 
 /** Lost in the mist from one height down to the other. */
-const thaw = ([from, to]) =>
-  `<linearGradient id="thaw" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${from}" y2="${to}"><stop offset="0" stop-opacity="0"/><stop offset="1" /></linearGradient><rect width="100%" height="100%" fill="url(#thaw)"/>`
+const thawGradient = ([from, to]) =>
+  `<linearGradient id="thaw" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${from}" y2="${to}"><stop offset="0" stop-opacity="0"/><stop offset="1" /></linearGradient>`
+const thaw = range => `${thawGradient(range)}<rect width="100%" height="100%" fill="url(#thaw)"/>`
+
+/** A real skyline as control points. `trees` is how far the treetops stand above the line. */
+const terrain = (skyline, trees = 0) =>
+  skyline.map(([bearing, up]) => [across(bearing), heightOf(up) + trees])
 
 /** Everything below `line`, filled. */
 function ground(line, step = 16) {
@@ -246,6 +250,34 @@ function wobble(seed, amount, length) {
   const slow = lineNoise(seed)
   const quick = lineNoise(seed + 99)
   return x => slow(x / length + 50) * amount + quick(x / (length * 0.37) + 50) * amount * 0.4
+}
+
+/**
+ * The snow of a row some of whose trees move: theirs is left here only where it lies below the
+ * ground line, which they barely move and are hidden behind.
+ */
+function snowUnder(trees, loose, line, id) {
+  const under = `<clipPath id="${id}"><path d="${ground(line)}"/></clipPath>`
+  const paint = tree =>
+    loose.has(tree) ? `<g clip-path="url(#${id})">${snowOn([tree])}</g>` : snowOn([tree])
+  return under + trees.map(paint).join('')
+}
+
+/** The sheet of a layer's moving trees and of the snow on them, painted as in the layer. */
+function moving(sprites, { defs = '', fill, snow }) {
+  const size = pack(sprites)
+  const lost = ({ x, y, w, h }) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#thaw)"/>`
+  return {
+    ...size,
+    sprites,
+    picture: sheet(size, sprites, defs, ({ trees }) => {
+      return `<path fill="${fill}" d="${outlineOf(trees)}"/>`
+    }),
+    snow:
+      snow &&
+      sheet(size, sprites, thawGradient(snow.thaw), sprite => snowOn(sprite.trees) + lost(sprite)),
+  }
 }
 
 const svg = body =>
@@ -263,12 +295,14 @@ function slope({
   colors,
   fade: [fadeTop, fadeEnd],
   snow,
+  wind,
 }) {
   random = createRandom(seed)
   const crest = spline(points)
   const sway = wobble(seed, ...wave)
   let body = ''
   let white = ''
+  let swaying
   for (let i = 0; i < rows; i++) {
     const rough = wobble(seed * 7 + i * 13, i ? height[1] * 0.28 : 0, gap * 14)
     const scale = 1 + 0.08 * i
@@ -285,111 +319,98 @@ function slope({
       sink: 0.5,
       load: snow?.load,
     })
+    // Only the skyline moves, the row behind all the others.
+    const loosened = i === 0 && wind && loosen(trees, line, wind)
     body += `<linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${fadeTop + drop * i * 0.75}" y2="${fadeEnd + drop * i * 0.25}">${stops.join('')}</linearGradient>`
-    body += `<path fill="url(#g${i})" d="${ground(line, 14)}"/><path fill="url(#g${i})" d="${outlineOf(trees)}"/>`
-    if (snow) white += `<path d="${ground(line, 14)}"/>${snowOn(trees)}`
+    body += `<path fill="url(#g${i})" d="${ground(line, 14)}"/><path fill="url(#g${i})" d="${outlineOf(loosened ? loosened.still : trees)}"/>`
+    if (snow) {
+      const boughs = loosened ? snowUnder(trees, loosened.loose, line, 'under') : snowOn(trees)
+      white += `<path d="${ground(line, 14)}"/>${boughs}`
+    }
+    if (loosened) {
+      const defs = body.match(/<linearGradient id="g0".*?<\/linearGradient>/)[0]
+      swaying = moving(loosened.sprites, { defs, fill: 'url(#g0)', snow })
+    }
   }
-  return { picture: svg(body), snow: snow && svg(white + thaw(snow.thaw)) }
+  return { picture: svg(body), snow: snow && svg(white + thaw(snow.thaw)), wind: swaying }
 }
 
 /** A plain silhouette in one color: a floor of small trees with taller ones standing on it. */
-function silhouette({ seed, points, wave, color, trees, snow }) {
+function silhouette({ seed, points, wave, color, trees, snow, wind }) {
   random = createRandom(seed)
   const crest = spline(points)
   const sway = wobble(...wave)
   const line = x => crest(x) + sway(x)
   const rows = trees.map(options => row(line, { ...options, load: snow?.load }))
+  const loosened = wind && loosen(rows[wind.row], line, wind)
+  const still = loosened ? rows.with(wind.row, loosened.still) : rows
+  const boughs = rows.map((row, i) =>
+    loosened && i === wind.row ? snowUnder(row, loosened.loose, line, 'under') : snowOn(row)
+  )
   return {
-    picture: svg(`<path fill="${hex(color)}" d="${ground(line)}${rows.map(outlineOf).join('')}"/>`),
-    snow: snow && svg(rows.map(snowOn).join('') + thaw(snow.thaw)),
+    picture: svg(
+      `<path fill="${hex(color)}" d="${ground(line)}${still.map(outlineOf).join('')}"/>`
+    ),
+    snow: snow && svg(boughs.join('') + thaw(snow.thaw)),
+    wind: loosened && moving(loosened.sprites, { fill: hex(color), snow }),
   }
 }
 
 /**
- * Two shoulders of the valley falling to a bright gap right of centre, back to front. Each has a
- * picture, and the nearer ones a dusting of snow on their boughs, white on black: how thick it
- * lies, and the heights between which it is lost towards the foot.
+ * The hills of the real view, back to front, and invented trees close by. Each has a picture, and
+ * the nearer ones a dusting of snow on their boughs, white on black: how thick it lies, and the
+ * heights between which it is lost towards the foot.
  */
 export const drawLayers = () => ({
-  'ridge-1': slope({
+  'hill-1': slope({
     seed: 11,
-    points: [
-      [0, 178],
-      [500, 160],
-      [1000, 186],
-      [1500, 206],
-      [1900, 184],
-      [2560, 150],
-    ],
-    wave: [9, 190],
+    points: terrain(SKYLINES.foothills, 3),
+    wave: [2, 190],
     rows: 1,
     drop: 0,
-    height: [6, 11],
-    gap: 2.6,
+    height: [3, 7],
+    gap: 2.2,
     colors: RIDGES.farthest,
     fade: [140, 300],
   }),
-  'ridge-2': slope({
+  'hill-2': slope({
     seed: 22,
-    points: [
-      [0, 150],
-      [420, 184],
-      [860, 250],
-      [1300, 300],
-      [1750, 322],
-      [2560, 312],
-    ],
-    wave: [11, 170],
+    points: terrain(SKYLINES.acrossTheValley, 14),
+    wave: [4, 170],
     rows: 3,
     drop: 22,
     height: [18, 34],
     gap: 3.6,
     colors: RIDGES.far,
-    fade: [130, 400],
+    fade: [190, 480],
   }),
-  'ridge-3': slope({
+  'hill-3': slope({
     seed: 33,
-    points: [
-      [0, 420],
-      [600, 408],
-      // Low between 1550 and 1950, so the city lights in the valley stay in view.
-      [1150, 392],
-      [1500, 372],
-      [1800, 340],
-      [2060, 268],
-      [2300, 212],
-      [2560, 190],
-    ],
-    wave: [12, 200],
+    points: terrain(SKYLINES.ravine),
+    wave: [8, 200],
     rows: 4,
     drop: 32,
     height: [36, 68],
     gap: 6.6,
     colors: RIDGES.middle,
-    fade: [180, 500],
-    snow: { load: 0.6, thaw: [320, 480] },
+    fade: [340, 640],
+    snow: { load: 0.6, thaw: [470, 600] },
   }),
-  'ridge-4': slope({
+  'hill-4': slope({
     seed: 44,
-    points: [
-      [0, 300],
-      [420, 340],
-      [820, 416],
-      [1250, 478],
-      [1700, 506],
-      [2560, 498],
-    ],
-    wave: [14, 230],
+    points: terrain(SKYLINES.slope),
+    wave: [10, 230],
     rows: 4,
     drop: 42,
     height: [70, 130],
     gap: 12,
     colors: RIDGES.near,
-    fade: [250, 640],
-    snow: { load: 0.5, thaw: [400, 580] },
+    fade: [330, 700],
+    snow: { load: 0.5, thaw: [470, 610] },
+    wind: { clump: 120 },
   }),
   // The ridge you stand on is exactly the page's background color, so the picture has no edge.
-  'ridge-5': silhouette({
+  'hill-5': silhouette({
     seed: 66,
     points: [
       [0, 536],
@@ -402,6 +423,8 @@ export const drawLayers = () => ({
     wave: [61, 7, 200],
     color: COLORS.ground,
     snow: { load: 0.45, thaw: [430, 580] },
+    // The tall trees of the last row.
+    wind: { row: 2, minHeight: 80 },
     trees: [
       { height: [26, 92], gap: 11, sink: 0.45, slim: [0.36, 0.54], clump: 0.9, tall: 0.02 },
       { height: [70, 150], gap: 62, sink: 0.3, slim: [0.32, 0.44], clump: 0.3 },
