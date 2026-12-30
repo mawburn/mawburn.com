@@ -51,6 +51,10 @@ Frontmatter: `title`, `date` (`'YYYY-MM-DD HH:mm'`, must match the filename), `e
 
 New posts appear automatically in the blog list, home page "Recent writing", `sitemap.xml`, `rss.xml` and `llms.txt`.
 
+## Side projects
+
+The home page lists the three most recently updated projects from the feed of burnett.ninja (`app/utils/side-projects.ts`). Updates there show up here within about an hour, without a deploy. When the feed can't be read, the section is left out.
+
 ## Design and theming
 
 Design tokens live in the `@theme` block of `app/app.css`; Tailwind's default colors are switched off, so only the site's palette exists. Every page uses the same outer edges (`wrap`). Inner pages use `page-grid`: titles, headings and dates on the left, a reading column on the right.
