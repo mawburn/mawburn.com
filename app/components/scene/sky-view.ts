@@ -2,6 +2,8 @@ import { moonAt, type MoonState } from '~/utils/moon'
 import { skyAt, type SkyState } from '~/utils/sky'
 import type { WeatherCondition } from '~/utils/weather'
 
+import { pickClouds } from './clouds'
+
 export type SkyView = {
   /** Numbers for scene.css, set as custom properties of the same name. */
   vars: Record<string, number>
@@ -129,7 +131,7 @@ export function skyView(
           : `${labelAcross > 0 ? 'rising' : labelAcross > -0.227 ? 'high' : 'setting'} ${anchor}`,
       twilight: morning ? 'dawn' : 'dusk',
       // Where dark and light lettering trade places, measured on the picture. Storm is dark all day.
-      ink: condition !== 'storm' && altitude > (morning ? -1.7 : -0.9) ? 'dark' : 'light',
+      ink: condition !== 'storm' && altitude > -1.2 ? 'dark' : 'light',
       weather: condition ?? 'clear',
     },
   }
@@ -143,7 +145,8 @@ export function paintSky(element: HTMLElement, view: SkyView) {
 }
 
 /**
- * The page is cached for a day, so the HTML cannot know the time. This script runs as the first
- * child of the scene and sets the sky before anything of it is painted.
+ * The page is cached, so the HTML cannot know the time. This script runs as the first child of the
+ * scene and sets the sky and picks the clouds, in the weather that came with the page, before anything of it is painted.
  */
-export const skyScript = `{const now=new Date();(${paintSky})(document.currentScript.parentElement,(${skyView})((${skyAt})(now),(${moonAt})(now),null))}`
+export const skyScript = (condition: WeatherCondition | null) =>
+  `{const now=new Date(),scene=document.currentScript.parentElement;(${pickClouds})(scene);(${paintSky})(scene,(${skyView})((${skyAt})(now),(${moonAt})(now),${JSON.stringify(condition)}))}`

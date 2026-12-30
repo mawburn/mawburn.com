@@ -130,10 +130,15 @@ export const LIGHTS = {
   spill: [[0.95, 0.06, 86], 0.32],
   halo: [[0.94, 0.1, 82], 0.9],
   moon: [[0.88, 0.03, 250], 0.34],
+  // The sun through clouds.
+  veiled: [[0.98, 0.04, 88], 0.72],
   dusk: [[0.7, 0.13, 50], 0.8],
   dawn: [[0.72, 0.115, 28], 0.8],
   city: [[0.66, 0.075, 66], 0.26],
 }
+
+/** The dotted outlines of what bright clouds hide: halfway from their gray to the ink of the words. */
+export const DOTS = [0.5, 0.03, 250]
 
 /** The dusting of snow by day, with the sun low, and at night. */
 export const DUSTING = {
@@ -170,15 +175,70 @@ export const LAMPS = {
 /** All of it together, on the haze above. */
 export const LAMP_GLOW = [0.74, 0.085, 68]
 
-/** Clouds, as [their upper side, the edge that catches the light]. */
-export const CLOUDS = {
-  lit: [
-    [0.82, 0.034, 250],
-    [0.975, 0.008, 240],
+/** The city by full daylight, as [close by, in the far haze]. */
+export const CITY = {
+  trees: [
+    [0.64, 0.048, 188],
+    [0.785, 0.034, 226],
   ],
-  dark: [
-    [0.56, 0.032, 254],
-    [0.69, 0.028, 250],
+  // Yards and streets of the flats, where few trees grow.
+  yards: [
+    [0.755, 0.028, 190],
+    [0.8, 0.026, 220],
+  ],
+  roof: [
+    [0.94, 0.012, 95],
+    [0.9, 0.014, 215],
+  ],
+  // Tar, gravel and rust.
+  darkRoof: [
+    [0.8, 0.016, 220],
+    [0.83, 0.018, 228],
+  ],
+  rust: [
+    [0.79, 0.034, 50],
+    [0.83, 0.024, 45],
+  ],
+  // The walls towards the south and the west.
+  south: [
+    [0.83, 0.016, 110],
+    [0.85, 0.016, 220],
+  ],
+  west: [
+    [0.69, 0.026, 222],
+    [0.8, 0.022, 230],
+  ],
+}
+export const RIVER = [0.87, 0.028, 232]
+export const BANK = [0.6, 0.036, 200]
+export const BRIDGE = {
+  steel: [0.5, 0.036, 232],
+  deck: [0.93, 0.012, 100],
+  shade: [0.58, 0.036, 232],
+}
+/** Lamps on dark days, and the sun on windows. */
+export const LIT = [0.93, 0.11, 84]
+export const GLINT = [0.995, 0.02, 95]
+
+/** Clouds by the amount of them, as [in their own shade, in full light]. */
+const FAIR = [
+  [0.8, 0.034, 250],
+  [0.985, 0.006, 240],
+]
+export const CLOUDS = {
+  few: FAIR,
+  scattered: FAIR,
+  broken: [
+    [0.72, 0.032, 250],
+    [0.97, 0.008, 240],
+  ],
+  deck: [
+    [0.68, 0.024, 250],
+    [0.9, 0.014, 245],
+  ],
+  ragged: [
+    [0.55, 0.026, 252],
+    [0.72, 0.022, 250],
   ],
 }
 export const RAIN = [0.93, 0.014, 240]

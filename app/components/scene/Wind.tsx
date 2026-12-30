@@ -34,13 +34,11 @@ export function Wind({ layer }: { layer: 4 | 5 }) {
         } as CSSProperties
         return (
           <div key={`${ax}-${ay}`} className="sway" style={place}>
-            <div>
-              <div
-                className={`ridge-${layer} sway-tree`}
-                style={{ backgroundSize: size, backgroundPosition: position }}
-              />
-              <div className="dusting" style={{ maskSize: size, maskPosition: position }} />
-            </div>
+            <div
+              className={`ridge-${layer} sway-tree`}
+              style={{ backgroundSize: size, backgroundPosition: position }}
+            />
+            <div className="dusting" style={{ maskSize: size, maskPosition: position }} />
           </div>
         )
       })}

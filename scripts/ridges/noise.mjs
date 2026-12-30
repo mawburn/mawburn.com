@@ -1,5 +1,9 @@
 export const lerp = (a, b, t) => a + (b - a) * t
 export const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v))
+export const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / (b - a))
+  return t * t * (3 - 2 * t)
+}
 
 /** Seeded random numbers (mulberry32), so every run draws the same forest. */
 export function createRandom(seed) {

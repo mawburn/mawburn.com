@@ -4,6 +4,7 @@ import { getAllPostsMetadataWithUpdated } from '~/utils/blog-config'
 import { cachePolicies, routeCacheHeaders } from '~/utils/cache'
 import { fetchContributions } from '~/utils/github-contributions'
 import { canonicalLink, pageMeta } from '~/utils/seo'
+import { fetchWeatherReport, isComplete, NO_REPORT } from '~/utils/weather-report'
 import { Welcome } from '~/welcome/welcome'
 
 import type { Route } from './+types/home'
@@ -24,13 +25,23 @@ export function meta() {
 /** The home page only has room for the opening line; the blog shows excerpts in full. */
 const firstSentence = (text: string) => text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text
 
-/** Marks a page rendered without the graph, so it is not kept at the edge for a day. */
+/** Marks a page rendered without the graph or the weather, so that it is not kept for long. */
 const INCOMPLETE_HEADER = 'X-Incomplete'
 
+/** A slow weather service must not hold up the page; the browser asks again after loading. */
+const WEATHER_WAIT_MS = 1500
+
+const weatherInTime = () =>
+  Promise.race([
+    fetchWeatherReport(),
+    new Promise<typeof NO_REPORT>(resolve => setTimeout(resolve, WEATHER_WAIT_MS, NO_REPORT)),
+  ])
+
 export async function loader() {
-  const [posts, contributions] = await Promise.all([
+  const [posts, contributions, report] = await Promise.all([
     getAllPostsMetadataWithUpdated(),
     fetchContributions('mawburn'),
+    weatherInTime(),
   ])
   const recentPosts = posts.slice(0, 3).map(({ slug, title, date, excerpt, category }) => ({
     slug,
@@ -41,15 +52,15 @@ export async function loader() {
   }))
 
   return data(
-    { recentPosts, contributions },
-    contributions ? undefined : { headers: { [INCOMPLETE_HEADER]: '1' } }
+    { recentPosts, contributions, report },
+    contributions && isComplete(report) ? undefined : { headers: { [INCOMPLETE_HEADER]: '1' } }
   )
 }
 
 export function headers({ parentHeaders, loaderHeaders }: Route.HeadersArgs) {
   return routeCacheHeaders(
     parentHeaders,
-    loaderHeaders.has(INCOMPLETE_HEADER) ? cachePolicies.incomplete : cachePolicies.blogList
+    loaderHeaders.has(INCOMPLETE_HEADER) ? cachePolicies.incomplete : cachePolicies.home
   )
 }
 

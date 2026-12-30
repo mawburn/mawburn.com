@@ -13,6 +13,7 @@ describe('Icons index', () => {
     expect(Icons.LinkedIn).toBeDefined()
     expect(Icons.RSSIcon).toBeDefined()
     expect(Icons.TwitterBirdIcon).toBeDefined()
+    expect(Icons.WeatherIcon).toBeDefined()
     expect(Icons.XIcon).toBeDefined()
   })
 
@@ -26,12 +27,13 @@ describe('Icons index', () => {
     expect(typeof Icons.LinkedIn).toBe('function')
     expect(typeof Icons.RSSIcon).toBe('function')
     expect(typeof Icons.TwitterBirdIcon).toBe('function')
+    expect(typeof Icons.WeatherIcon).toBe('function')
     expect(typeof Icons.XIcon).toBe('function')
   })
 
-  it('exports exactly 11 icons', () => {
+  it('exports exactly 12 icons', () => {
     const exportedItems = Object.keys(Icons)
-    expect(exportedItems).toHaveLength(11)
+    expect(exportedItems).toHaveLength(12)
   })
 
   describe('Edge cases', () => {

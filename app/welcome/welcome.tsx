@@ -3,11 +3,14 @@ import { Link } from 'react-router'
 import { ContributionGraph } from '~/components/ContributionGraph'
 import { ForestScene } from '~/components/ForestScene'
 import { GitHubIcon } from '~/components/icons'
+import { PortlandWeather } from '~/components/PortlandWeather'
+import { useWeather } from '~/components/scene/hooks'
 import { resumeProfile } from '~/data/resume'
 import { categoryLabel } from '~/utils/blog-categories'
 import type { BlogPostMetadataWithUpdated } from '~/utils/blog-config'
 import { datePart, formatPublishDate } from '~/utils/dateUtils'
 import type { Contributions } from '~/utils/github-contributions'
+import type { WeatherReport } from '~/utils/weather-report'
 
 export type RecentPost = Pick<
   BlogPostMetadataWithUpdated,
@@ -49,14 +52,16 @@ type WelcomeProps = {
   recentPosts: RecentPost[]
   /** Null when GitHub could not be reached; the section is left out. */
   contributions: Contributions | null
+  report: WeatherReport
 }
 
-export function Welcome({ recentPosts, contributions }: WelcomeProps) {
+export function Welcome({ recentPosts, contributions, report }: WelcomeProps) {
   const [newest, ...older] = recentPosts
+  const live = useWeather(report)
 
   return (
     <>
-      <ForestScene>
+      <ForestScene weather={live.weather} airQuality={live.airQuality}>
         <section aria-label="Introduction" className="wrap pt-top">
           <div className={`gap-y-3.5 ${columnsClass}`}>
             <div>
@@ -176,6 +181,8 @@ export function Welcome({ recentPosts, contributions }: WelcomeProps) {
             className="order-first size-32 rounded-full bg-linear-to-tr from-ember/65 to-ember/25 phone:order-none phone:size-42"
           />
         </section>
+
+        <PortlandWeather {...live} headingClass={headingClass} />
       </div>
     </>
   )

@@ -1,7 +1,9 @@
 export type WeatherCondition =
   | 'clear'
+  | 'mostly-clear'
   | 'partly-cloudy'
-  | 'cloudy'
+  | 'mostly-cloudy'
+  | 'cloudy' // overcast
   | 'fog'
   | 'rain'
   | 'snow'
@@ -12,6 +14,10 @@ export type Weather = {
   /** Short and sentence case, e.g. "Light rain". */
   label: string
   temperatureF: number | null
+  windMph: number | null
+  gustMph: number | null
+  /** Degrees the wind comes from, 90 for an east wind. Null when unknown or calm. */
+  windFrom: number | null
   /** Snow is falling, or fell recently and has stayed cold enough to still be lying. */
   snowCover: boolean
 }
@@ -35,14 +41,19 @@ const CONDITIONS: [RegExp, WeatherCondition][] = [
   [/snow|sleet|ice pellets|ice crystals|blizzard/, 'snow'],
   [/rain|drizzle|shower|spray|precipitation/, 'rain'],
   [/fog|\bmist\b|haze|smoke|\bdust\b|\bsand\b|volcanic ash/, 'fog'],
+  // The amount of cloud, in the station's own five steps: CLR, FEW, SCT, BKN and OVC.
+  [/mostly (clear|sunny)|\bfew\b/, 'mostly-clear'],
   [/partly|\bsct\b/, 'partly-cloudy'],
-  [/clear|fair|sunny|a few clouds|\bfew\b|\bskc\b/, 'clear'],
-  [/cloudy|overcast|\bbkn\b|\bovc\b/, 'cloudy'],
+  [/mostly cloudy|\bbkn\b/, 'mostly-cloudy'],
+  [/clear|fair|sunny|\bskc\b/, 'clear'],
+  [/cloudy|overcast|\bovc\b/, 'cloudy'],
 ]
 
 const CONDITION_LABELS: Record<WeatherCondition, string> = {
   clear: 'Clear',
+  'mostly-clear': 'Mostly clear',
   'partly-cloudy': 'Partly cloudy',
+  'mostly-cloudy': 'Mostly cloudy',
   cloudy: 'Cloudy',
   fog: 'Fog',
   rain: 'Rain',
@@ -50,7 +61,7 @@ const CONDITION_LABELS: Record<WeatherCondition, string> = {
   storm: 'Thunderstorms',
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
@@ -67,7 +78,7 @@ const iconCodes = (url: string) =>
     .map(code => code.split(',')[0])
     .join(' ') ?? ''
 
-function toLabel(description: string) {
+export function toLabel(description: string) {
   const plain = description
     .replace(/fog\/mist/gi, 'fog')
     .replace(/\s+in( the)? vicinity/gi, ' nearby')
@@ -83,7 +94,19 @@ function toFahrenheit(temperature: unknown) {
   return typeof value === 'number' ? Math.round((value * 9) / 5 + 32) : null
 }
 
-function readSky({ textDescription, icon, presentWeather }: Record<string, unknown>) {
+function toMph(speed: unknown) {
+  if (!isRecord(speed) || speed.unitCode !== 'wmoUnit:km_h-1') return null
+  const { value } = speed
+  return typeof value === 'number' ? Math.round(value / 1.609344) : null
+}
+
+function toDegrees(direction: unknown) {
+  if (!isRecord(direction) || direction.unitCode !== 'wmoUnit:degree_(angle)') return null
+  const { value } = direction
+  return typeof value === 'number' ? value : null
+}
+
+export function readSky({ textDescription, icon, presentWeather }: Record<string, unknown>) {
   const description = text(textDescription).trim()
   const phenomena = Array.isArray(presentWeather)
     ? presentWeather.map(item => (isRecord(item) ? text(item.weather) : ''))
@@ -96,7 +119,7 @@ function readSky({ textDescription, icon, presentWeather }: Record<string, unkno
 /** Takes one observation feature. Null if it is too old or says nothing about the sky. */
 export function parseObservation(observation: unknown, now = Date.now()): Weather | null {
   if (!isRecord(observation) || !isRecord(observation.properties)) return null
-  const { timestamp, temperature } = observation.properties
+  const { timestamp, temperature, windSpeed, windGust, windDirection } = observation.properties
 
   const age = now - Date.parse(text(timestamp))
   if (!(age <= MAX_AGE_MS)) return null
@@ -104,10 +127,15 @@ export function parseObservation(observation: unknown, now = Date.now()): Weathe
   const { description, condition } = readSky(observation.properties)
   if (!description && !condition) return null
 
+  const windMph = toMph(windSpeed)
   return {
     condition: condition ?? 'cloudy',
     label: description ? toLabel(description) : CONDITION_LABELS[condition ?? 'cloudy'],
     temperatureF: toFahrenheit(temperature),
+    windMph,
+    gustMph: toMph(windGust),
+    // The station reports a calm as coming from 0 degrees.
+    windFrom: windMph ? toDegrees(windDirection) : null,
     snowCover: condition === 'snow',
   }
 }
@@ -135,9 +163,10 @@ function snowStillLies(features: unknown[], now: number) {
   return false
 }
 
-async function fetchJson(url: string, signal: globalThis.AbortSignal): Promise<unknown> {
+/** Kept at the edge for ten minutes, so that visitors share one request. */
+export async function fetchCached(url: string, accept: string, signal: globalThis.AbortSignal) {
   const response = await fetch(url, {
-    headers: { Accept: 'application/geo+json', 'User-Agent': 'portland-weather-widget' },
+    headers: { Accept: accept, 'User-Agent': 'portland-weather-widget' },
     signal,
     cf: {
       cacheEverything: true,
@@ -146,24 +175,36 @@ async function fetchJson(url: string, signal: globalThis.AbortSignal): Promise<u
     },
   })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return response.json()
+  return response
+}
+
+export async function fetchJson(url: string, signal: globalThis.AbortSignal): Promise<unknown> {
+  return (await fetchCached(url, 'application/geo+json', signal)).json()
 }
 
 const featuresOf = (body: unknown): unknown[] =>
   isRecord(body) && Array.isArray(body.features) ? body.features : []
 
-async function fetchLatest(signal: globalThis.AbortSignal) {
+async function fetchLatest(signal: globalThis.AbortSignal): Promise<Weather> {
   const latest = parseObservation(await fetchJson(`${STATION_URL}/latest`, signal))
-  if (latest) return latest
+  if (latest && latest.windMph !== null) return latest
 
   // The hourly airport report often arrives with no description or icon, and is then the
-  // latest for several minutes. Use the newest complete one just before it.
-  const recent = await fetchJson(`${STATION_URL}?limit=6`, signal)
-  for (const feature of featuresOf(recent)) {
-    const weather = parseObservation(feature)
-    if (weather) return weather
-  }
-  throw new Error('no usable recent observation')
+  // latest for several minutes; about one in four lacks the wind. Fill in from those before it.
+  const recent = await fetchJson(`${STATION_URL}?limit=6`, signal).catch((error: unknown) => {
+    if (latest) return null
+    throw error
+  })
+  const complete = featuresOf(recent)
+    .map(feature => parseObservation(feature))
+    .filter(weather => weather !== null)
+  const weather = latest ?? complete[0]
+  if (!weather) throw new Error('no usable recent observation')
+
+  const windy = complete.find(({ windMph }) => windMph !== null)
+  if (weather.windMph !== null || !windy) return weather
+  const { windMph, gustMph, windFrom } = windy
+  return { ...weather, windMph, gustMph, windFrom }
 }
 
 /** A large answer, so only ask when snow could be lying. */

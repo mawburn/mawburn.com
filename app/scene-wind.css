@@ -1,29 +1,36 @@
 /*
  * ---- Wind in the trees (transforms only) ----
- * A gust works its way across as each tree starts a little after its neighbor, leaning from the
- * foot so that the tip goes furthest. Two trains of gusts cross: strong ones from the left, and
- * on the element inside weaker, slower ones from the right. Their periods do not line up, so the
- * pattern takes ten minutes to come around, with calm in between.
+ * Each tree leans from the foot, so that the tip goes furthest: held over by the steady wind and
+ * pushed further by gusts, which reach it a little after its neighbor. scene/tree-wind.ts sets how
+ * far (positive to the right) and how fast from the weather; without it, a light breeze.
  */
+@property --wind-lean {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0.15deg;
+}
+@property --wind-reach {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 1.2deg;
+}
 .wind,
 .sway,
-.sway > div,
 .sway-tree {
   position: absolute;
 }
 .wind,
-.sway > div,
 .sway-tree {
   inset: 0;
 }
-.sway {
-  animation: gust 19s ease-in-out infinite;
-  animation-delay: calc(var(--at) * 3.4s - 19s);
+.wind {
+  transition:
+    --wind-lean 6s ease-in-out,
+    --wind-reach 6s ease-in-out;
 }
-.sway > div {
-  transform-origin: inherit;
-  animation: breeze 31s ease-in-out infinite;
-  animation-delay: calc(var(--at) * -6s - 18s);
+.sway {
+  animation: tree-gust 23s ease-in-out infinite;
+  animation-delay: calc(var(--at) * 3.4s - 23s);
 }
 .wind-4 .sway-tree {
   background-image: url('/images/ridges/hill-4-wind.webp');
@@ -37,70 +44,56 @@
 .wind-5 .dusting {
   mask-image: url('/images/ridges/hill-5-wind-snow.webp');
 }
-@keyframes gust {
+/* Gusts of uneven strength, so that the trees are seldom quite still; negative skew leans right. */
+@keyframes tree-gust {
   0%,
-  8%,
-  36%,
-  57%,
-  81%,
+  47%,
   100% {
-    transform: skewX(0deg);
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.1));
   }
-  13% {
-    transform: skewX(-1.6deg);
+  6% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 1));
   }
-  17% {
-    transform: skewX(-0.6deg);
+  11% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.2));
   }
-  21% {
-    transform: skewX(-1.2deg);
+  16% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.75));
   }
-  28% {
-    transform: skewX(0.3deg);
+  22%,
+  72% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * -0.2));
   }
-  32% {
-    transform: skewX(-0.15deg);
+  28%,
+  79% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.35));
   }
-  63% {
-    transform: skewX(-0.8deg);
+  34%,
+  86% {
+    transform: skewX(calc(0deg - var(--wind-lean)));
   }
-  67% {
-    transform: skewX(-0.2deg);
+  41% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.65));
   }
-  71% {
-    transform: skewX(-0.55deg);
+  54% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.9));
   }
-  76% {
-    transform: skewX(0.15deg);
+  59% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.25));
   }
-}
-@keyframes breeze {
-  0%,
-  10%,
-  42%,
-  100% {
-    transform: skewX(0deg);
+  65% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.7));
   }
-  17% {
-    transform: skewX(0.9deg);
-  }
-  22% {
-    transform: skewX(0.25deg);
-  }
-  27% {
-    transform: skewX(0.65deg);
-  }
-  35% {
-    transform: skewX(-0.2deg);
+  93% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.5));
   }
 }
 
-.scene[data-paused='true'] :is(.sway, .sway > div) {
+.scene[data-paused='true'] .sway {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sway,
-  .sway > div {
+  .sway {
     animation: none;
   }
 }

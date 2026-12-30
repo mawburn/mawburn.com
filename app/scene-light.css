@@ -1,5 +1,6 @@
 /* Written by scripts/ridges/index.mjs from palette.mjs. Do not edit. */
 .scene {
+  --dots-slate: #576574;
   --sky-gold: linear-gradient(
     to top in oklab,
     var(--color-ground) 3px,
@@ -204,12 +205,12 @@
     rgb(116 123 131 / 80%) calc(var(--scene) * 1),
     rgb(116 123 131 / 0%) calc(var(--scene) * 1.35)
   );
-  --gloom: linear-gradient(
+  --land-gloom: linear-gradient(
     to top,
     rgb(38 47 56 / 100%) calc(var(--scene) * 0),
     rgb(38 47 56 / 90%) calc(var(--scene) * 0.55),
-    rgb(38 47 56 / 80%) calc(var(--scene) * 0.74),
-    rgb(38 47 56 / 0%) calc(var(--scene) * 0.95)
+    rgb(38 47 56 / 75%) calc(var(--scene) * 0.68),
+    rgb(38 47 56 / 0%) calc(var(--scene) * 0.8)
   );
   --stars:
     radial-gradient(
@@ -532,6 +533,18 @@
     rgb(201 218 235 / 1.3%) 87.5%,
     rgb(201 218 235 / 0%) 100%
   );
+  --light-veiled: radial-gradient(
+    closest-side,
+    rgb(255 248 232 / 72%) 0%,
+    rgb(255 248 232 / 69.3%) 12.5%,
+    rgb(255 248 232 / 61.5%) 25%,
+    rgb(255 248 232 / 49.8%) 37.5%,
+    rgb(255 248 232 / 36%) 50%,
+    rgb(255 248 232 / 22.2%) 62.5%,
+    rgb(255 248 232 / 10.5%) 75%,
+    rgb(255 248 232 / 2.7%) 87.5%,
+    rgb(255 248 232 / 0%) 100%
+  );
   --light-spill: radial-gradient(
     closest-side,
     rgb(255 237 198 / 32%) 0%,
@@ -583,4 +596,7 @@
   --snow-day: #eff4f8;
   --snow-low: #f7d2bd;
   --snow-night: #748192;
+  --lamp-white: #ddf2ff;
+  --lamp-warm: #ffd892;
+  --lamp-sodium: #ff9c3f;
 }

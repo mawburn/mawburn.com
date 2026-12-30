@@ -1,8 +1,8 @@
 /**
- * Draws Mount St. Helens and Mount Adams for the far horizon, each once lit from the left and once
- * from the right.
+ * Draws Mount St. Helens, Mount Adams and Mount Rainier for the far horizon, each once lit from the
+ * left and once from the right.
  *
- * The outlines follow the real ones as seen from Portland's west hills. Both pictures span 7 degrees
+ * The outlines follow the real ones as seen from Portland's west hills. All pictures span 7 degrees
  * of the horizon at the same scale, so scene.css can show them side by side at their true sizes.
  * At this size a mountain is read by its outline and by its lit and shaded side. Inside there are
  * only a few soft folds, which fan out from the top as the real ribs do. A bright
@@ -25,6 +25,8 @@ const BASE = 0.138
  * - folds: ribs across the slope, how wide the shadow beside each is, and how far down it shows.
  *   Uneven on purpose. Even spacing turns any volcano into Mount Fuji.
  * - air: how much of it is lost in the air in between
+ * - behind: the nearer mountain that covers part of it, and how far to the right that one stands, in
+ *   widths of the picture
  */
 const ST_HELENS = {
   seed: 1980,
@@ -74,6 +76,29 @@ const ADAMS = {
   air: 0.1,
 }
 
+/**
+ * From elevation data: 166 km away and twice as far as Mount St. Helens, whose western shoulder
+ * hides all but the top. That shoulder is not in the drawing, so the lower slopes fade out instead.
+ */
+const RAINIER = {
+  seed: 14410,
+  // prettier-ignore
+  outline: [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 55, 102, 174, 263, 346, 419, 482,
+    514, 539, 514, 508, 534, 587, 577, 552, 499, 435, 368, 325, 261, 224, 190, 145, 163, 174, 111,
+    64, 26, 30, 41, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  ],
+  rim: 0.49,
+  divide: 0.52,
+  folds: [
+    { rib: 0.24, wide: 0.1, start: 0.1, end: 0.9 },
+    { rib: 0.42, wide: 0.08, start: 0.02, end: 0.7 },
+    { rib: 0.68, wide: 0.12, start: 0.05, end: 0.9 },
+  ],
+  air: 0.14,
+  behind: { mountain: ST_HELENS, right: 0.407 },
+}
+
 const { snow: SNOW, shade: SHADE, edge: EDGE, forest: FOREST, haze: HAZE } = MOUNTAIN
 
 const px = across => across * WIDTH
@@ -121,7 +146,7 @@ function shapeOf({ outline: heights, rim: RIM }) {
     const rim = heightAt(lerp(leftOf(RIM), rightOf(RIM), across))
     return [px(x), py(lerp(rim + 0.02, BASE, down))]
   }
-  return { outline, at }
+  return { outline, at, heightAt }
 }
 
 /** The shadow beside a rib: it opens downhill from a point, then thins out again. */
@@ -176,15 +201,26 @@ function forest(at, random) {
   }).join('')
 }
 
-/** `sun` is -1 with the light on the left and 1 with the light on the right. */
-function draw(mountain, sun) {
-  const { outline, at } = shapeOf(mountain)
-  const random = createRandom(mountain.seed)
-  const silhouette = pathOf([
+const silhouetteOf = mountain =>
+  pathOf([
     [0, BOTTOM],
-    ...outline.map(([x, up]) => [px(x), py(up)]),
+    ...shapeOf(mountain).outline.map(([x, up]) => [px(x), py(up)]),
     [WIDTH, BOTTOM],
   ])
+
+/** What shows of a mountain behind another one: neither that one's shape nor the lower slopes. */
+const showing = ({ mountain, right }) => `<defs>
+<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${py(0.4)}" y2="${py(0.15)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="showing" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${BOTTOM}"><rect width="100%" height="100%" fill="url(#fade)"/><path transform="translate(${round(right * WIDTH)})" d="${silhouetteOf(mountain)}"/></mask>
+</defs>
+`
+
+/** `sun` is -1 with the light on the left and 1 with the light on the right. */
+function draw(mountain, sun) {
+  const { at } = shapeOf(mountain)
+  const { behind } = mountain
+  const random = createRandom(mountain.seed)
+  const silhouette = silhouetteOf(mountain)
   const divide = sun < 0 ? mountain.divide : 1 - mountain.divide
   const folds = mountain.folds
     .map(({ rib, wide, start, end }) =>
@@ -199,36 +235,72 @@ function draw(mountain, sun) {
 <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="${px(divide + sun * 0.15)}" x2="${px(divide)}"><stop offset="0" stop-color="${hex(SNOW)}"/><stop offset="1" stop-color="${hex(SNOW)}" stop-opacity="0"/></linearGradient>
 <linearGradient id="haze" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${py(0.5)}" y2="${py(0.05)}"><stop offset="0" stop-color="${hex(HAZE)}" stop-opacity="0"/><stop offset="1" stop-color="${hex(HAZE)}" stop-opacity=".45"/></linearGradient>
 </defs>
-<g clip-path="url(#outline)">
+${behind ? `${showing(behind)}<g mask="url(#showing)">` : ''}<g clip-path="url(#outline)">
 <rect width="100%" height="100%" fill="${hex(SNOW)}"/>
 <g filter="url(#soft)" fill="${hex(SHADE)}">
 <path fill-opacity=".55" d="${shadedSide(at, random, divide, sun)}"/>
 <path fill-opacity=".34" d="${folds}"/>
 <path fill="none" stroke="url(#lit)" stroke-width="44" d="${silhouette}"/>
 </g>
-${forest(at, random)}
-<rect width="100%" height="100%" y="${py(0.2)}" fill="${hex(FOREST)}"/>
+${behind ? '' : `${forest(at, random)}<rect width="100%" height="100%" y="${py(0.2)}" fill="${hex(FOREST)}"/>`}
 <rect width="100%" height="100%" fill="url(#haze)"/>
 <rect width="100%" height="100%" fill="${hex(HAZE)}" fill-opacity="${mountain.air}"/>
 <path fill="none" stroke="${hex(EDGE)}" stroke-width="10" stroke-opacity=".62" filter="url(#crisp)" d="${silhouette}"/>
-</g></svg>`
+</g>${behind ? '</g>' : ''}</svg>`
 }
 
 /** The bare shape, which hides sun and moon behind a mountain that is itself half lost in haze. */
-function drawShape({ outline: heights }) {
+function drawShape({ outline: heights, behind }) {
   const points = heights.map((up, i) => {
     const x = i / (heights.length - 1)
     return [px(x), py(runOut(up / 1000, x))]
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${BOTTOM}" width="${WIDTH}" height="${BOTTOM}">
-<path d="${pathOf([[0, BOTTOM], ...points, [WIDTH, BOTTOM]])}"/>
+${behind ? showing(behind) : ''}<path${behind ? ' mask="url(#showing)"' : ''} d="${pathOf([[0, BOTTOM], ...points, [WIDTH, BOTTOM]])}"/>
 </svg>
 `
 }
 
+/** Leaves out every point of a line that lies closer than `error` to the line without it. */
+function simplify(points, error) {
+  const [[x0, y0], [x1, y1]] = [points[0], points.at(-1)]
+  const off = points.map(
+    ([x, y]) => Math.abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / Math.hypot(x1 - x0, y1 - y0)
+  )
+  const farthest = off.indexOf(Math.max(...off))
+  if (off[farthest] < error) return [points[0], points.at(-1)]
+  return [
+    ...simplify(points.slice(0, farthest + 1), error).slice(0, -1),
+    ...simplify(points.slice(farthest), error),
+  ]
+}
+
+/** The skyline alone, as far down as the mountain shows, for the dotted line that scene.css shows in bad weather. */
+function skylineOf(mountain) {
+  const { behind } = mountain
+  const nearer = behind && shapeOf(behind.mountain)
+  // It ends just above the line of a nearer mountain, so that the two never cross.
+  const lowest = x =>
+    behind ? Math.max(0.25, x < behind.right ? 0 : nearer.heightAt(x - behind.right) + 0.04) : 0
+  const points = shapeOf(mountain).outline.filter(([x, up]) => up >= lowest(x))
+  const line = simplify(
+    points.map(([x, up]) => [px(x), py(up)]),
+    3
+  )
+  return `M${line.map(point => point.map(Math.round).join(' ')).join('L')}`
+}
+
+export const drawSkylines = () => ({
+  viewBox: `0 0 ${WIDTH} ${BOTTOM}`,
+  'st-helens': skylineOf(ST_HELENS),
+  'mt-adams': skylineOf(ADAMS),
+  'mt-rainier': skylineOf(RAINIER),
+})
+
 export const drawShapes = () => ({
   'st-helens-shape': drawShape(ST_HELENS),
   'mt-adams-shape': drawShape(ADAMS),
+  'mt-rainier-shape': drawShape(RAINIER),
 })
 
 export const drawMountains = () => ({
@@ -236,4 +308,6 @@ export const drawMountains = () => ({
   'st-helens-right': draw(ST_HELENS, 1),
   'mt-adams-left': draw(ADAMS, -1),
   'mt-adams-right': draw(ADAMS, 1),
+  'mt-rainier-left': draw(RAINIER, -1),
+  'mt-rainier-right': draw(RAINIER, 1),
 })

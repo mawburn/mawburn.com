@@ -1,5 +1,9 @@
 import { memo } from 'react'
 
+import { CityByDay } from './CityByDay'
+import { HOME_LAMPS } from './home-lamps'
+import { PortlandSign } from './PortlandSign'
+import { SKYLINES } from './skylines'
 import { Wind } from './Wind'
 
 /** One layer drawn by scripts/ridges, transparent above its trees. */
@@ -30,7 +34,10 @@ function Mountain({ name }: { name: string }) {
   )
 }
 
-/** The steady lamps, and over them the layers that twinkle (see scripts/ridges/lights.mjs). */
+/**
+ * The steady lamps, over them the layers that twinkle (see scripts/ridges/lights.mjs), and the homes
+ * whose lights home-lights.ts turns on and off.
+ */
 function CityLights() {
   return (
     <div className="city">
@@ -45,7 +52,53 @@ function CityLights() {
           alt=""
         />
       ))}
+      <svg className="home-lights" viewBox="0 0 2560 640">
+        {Object.entries(HOME_LAMPS).map(([color, lamps]) => (
+          <g key={color} style={{ fill: `var(--lamp-${color})` }}>
+            {lamps.map(([x, y, width, strength]) => (
+              <circle key={`${x} ${y}`} cx={x} cy={y} r={width / 2} fillOpacity={strength} />
+            ))}
+          </g>
+        ))}
+      </svg>
     </div>
+  )
+}
+
+/**
+ * Shown in the weather they belong to (see scene.css); clouds.ts picks one of their drawings. Two
+ * copies take turns, so that clouds can keep coming closer or going away.
+ */
+function Clouds({ kind }: { kind: string }) {
+  return (
+    <div className={`cloud cloud-${kind}`} data-kind={kind}>
+      <div className="cloud-copy">
+        <div />
+      </div>
+      <div className="cloud-copy">
+        <div />
+      </div>
+    </div>
+  )
+}
+
+/** Marks the place of a sun or moon that clouds hide. */
+function Ring({ of }: { of: 'sun' | 'moon' }) {
+  return (
+    <div className={`veiled ${of}-ring`}>
+      <svg className="dots" viewBox="0 0 100 100">
+        <path d="M50 2a48 48 0 0 1 0 96a48 48 0 0 1 0-96" />
+      </svg>
+    </div>
+  )
+}
+
+/** Marks the outline of a mountain that is lost in haze. */
+function Skyline({ name }: { name: 'st-helens' | 'mt-adams' | 'mt-rainier' }) {
+  return (
+    <svg className={`dots skyline ${name}`} viewBox={SKYLINES.viewBox}>
+      <path d={SKYLINES[name]} />
+    </svg>
   )
 }
 
@@ -65,6 +118,44 @@ function Fall({ kind }: { kind: string }) {
         <div />
       </div>
     </div>
+  )
+}
+
+/**
+ * What there is to see, in front of the picture. scene.css has the place of each. Mount Hood stands
+ * at 102 degrees, 60 to the right of the middle, so no screen is wide enough for it.
+ */
+export function PlaceNames() {
+  return (
+    <>
+      <p>
+        <span className="sr-only">In view: </span>
+        <span className="place-name mt-rainier">Mount Rainier</span>
+        <span className="sr-only">, </span>
+        <span className="place-name st-helens">Mount St. Helens</span>
+        <span className="sr-only">, </span>
+        <span className="place-name mt-adams">Mount Adams</span>
+        <span className="sr-only">, </span>
+        <span className="place-name landmark forest-park">Forest Park</span>
+        <span className="sr-only">, Portland</span>
+        <span className="landmark-more">
+          <span className="sr-only">, </span>
+          <span className="place-name landmark vancouver">Vancouver, WA</span>
+          <span className="sr-only">, </span>
+          <span className="place-name landmark willamette">Willamette</span>
+          <span className="sr-only"> and </span>
+          <span className="place-name landmark fremont-bridge">Fremont Bridge</span>
+        </span>
+        <span className="sr-only">. Out of view to the right: </span>
+        <span className="place-name mt-hood">
+          Mount Hood
+          <svg viewBox="0 0 20 10" aria-hidden="true">
+            <path d="M1 5H18M14 1L18 5L14 9" />
+          </svg>
+        </span>
+      </p>
+      <PortlandSign />
+    </>
   )
 }
 
@@ -93,18 +184,26 @@ export const Landscape = memo(function Landscape() {
           </div>
         </div>
       </div>
+      <Clouds kind="deck" />
+      <Mountain name="mt-rainier" />
       <Mountain name="mt-adams" />
       <Mountain name="st-helens" />
-      <div className="cloud cloud-lit">
-        <div />
+      <Clouds kind="few" />
+      <Clouds kind="scattered" />
+      <Clouds kind="broken" />
+      <Clouds kind="ragged" />
+      <div className="heavens">
+        <Ring of="sun" />
+        <Ring of="moon" />
       </div>
-      <div className="cloud cloud-dark">
-        <div />
-      </div>
+      <Skyline name="mt-rainier" />
+      <Skyline name="mt-adams" />
+      <Skyline name="st-helens" />
       <div className="scene-ridges">
         <div className="city-glow" />
         <Ridge layer={1} />
         <Fog bank="far" />
+        <CityByDay />
         <CityLights />
         <Fall kind="snow snow-far" />
         <Ridge layer={2} />

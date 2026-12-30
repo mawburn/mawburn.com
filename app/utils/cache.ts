@@ -27,6 +27,8 @@ export function cacheHeaders(
 export const cachePolicies = {
   page: { browserMaxAge: 3600, edgeMaxAge: 3600 },
   blogList: { browserMaxAge: 3600, edgeMaxAge: 86400, staleWhileRevalidate: 86400 },
+  /** Shows the weather, so it must never be served stale. */
+  home: { browserMaxAge: 1800, edgeMaxAge: 1800 },
   /** A page missing something that should be back shortly. */
   incomplete: { browserMaxAge: 60, edgeMaxAge: 300 },
   blogPost: { browserMaxAge: 7200, edgeMaxAge: 604800, staleWhileRevalidate: 86400 },

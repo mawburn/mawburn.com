@@ -1,11 +1,6 @@
 /** Fog banks and sky grain as raw RGBA pixels. */
-import { clamp, createRandom, planeNoise } from './noise.mjs'
+import { clamp, createRandom, planeNoise, smoothstep } from './noise.mjs'
 import { FOG, rgb } from './palette.mjs'
-
-const smoothstep = (a, b, x) => {
-  const t = clamp((x - a) / (b - a))
-  return t * t * (3 - 2 * t)
-}
 
 const CELLS = 4
 

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
  * Draws the forest picture (home page) and the treeline (every footer) into public/images/ridges/,
- * and writes the sky's gradients to app/scene-light.css and the places of the swaying trees to
- * app/components/scene/wind-trees.ts.
+ * and writes the sky's gradients to app/scene-light.css, and the places of the swaying trees, the
+ * skylines of the mountains and the lamps that go on and off to wind-trees.ts, skylines.ts and
+ * home-lamps.ts in app/components/scene/.
  *
  *   node scripts/ridges/index.mjs
  *
  * palette.mjs holds every color, view.mjs the real skylines, forest.mjs the hills and trees,
- * wind.mjs the trees that sway, mountain.mjs the two far mountains, lights.mjs the city, fog.mjs the
- * fog, weather.mjs clouds, rain and snow.
+ * wind.mjs the trees that sway, mountain.mjs the far mountains, lights.mjs the city by
+ * night, city.mjs the city by day, fog.mjs the fog, clouds.mjs the clouds, weather.mjs rain and snow.
  * It also prints the color tokens to copy into app/app.css after a palette change.
  */
 import { mkdir, stat, writeFile } from 'node:fs/promises'
@@ -18,11 +19,13 @@ import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
 import sharp from 'sharp'
 
+import { drawCity } from './city.mjs'
+import { drawClouds } from './clouds.mjs'
 import { drawFog, drawGrain } from './fog.mjs'
 import { drawLayers } from './forest.mjs'
 import { drawLight } from './light.mjs'
 import { drawLights } from './lights.mjs'
-import { drawMountains, drawShapes } from './mountain.mjs'
+import { drawMountains, drawShapes, drawSkylines } from './mountain.mjs'
 import { COLORS, hex } from './palette.mjs'
 import { drawWeather } from './weather.mjs'
 
@@ -71,14 +74,21 @@ for (const [name, { picture, snow, wind }] of Object.entries(drawLayers())) {
   }
 }
 
-const windFile = fileURLToPath(new URL('../../app/components/scene/wind-trees.ts', import.meta.url))
-const windCode = `// Written by scripts/ridges; see wind.mjs.
+async function saveCode(name, code) {
+  const file = fileURLToPath(new URL(`../../app/components/scene/${name}`, import.meta.url))
+  await writeFile(file, await format(code, { ...(await resolveConfig(file)), filepath: file }))
+}
+await saveCode(
+  'wind-trees.ts',
+  `// Written by scripts/ridges; see wind.mjs.
 /** x, y, width and height in the drawing, place on the sheet, height of the foot within. */
 type Sprite = [number, number, number, number, number, number, number]
 export const WIND_TREES: Record<4 | 5, { sheet: [number, number]; trees: Sprite[] }> = ${JSON.stringify(windTrees)}`
-await writeFile(
-  windFile,
-  await format(windCode, { ...(await resolveConfig(windFile)), filepath: windFile })
+)
+await saveCode(
+  'skylines.ts',
+  `// Written by scripts/ridges; see mountain.mjs.
+export const SKYLINES = ${JSON.stringify(drawSkylines())}`
 )
 
 for (const [name, svg] of Object.entries(drawMountains())) {
@@ -88,13 +98,24 @@ for (const [name, svg] of Object.entries(drawMountains())) {
 for (const [name, svg] of Object.entries(drawShapes())) {
   await writeFile(path.join(outDir, `${name}.svg`), svg)
 }
-for (const [name, svg] of Object.entries(drawLights())) {
+const { files: lights, homes } = drawLights()
+await saveCode(
+  'home-lamps.ts',
+  `// Written by scripts/ridges; see lights.mjs.
+/** In the drawing, by color. */
+type Lamp = [x: number, y: number, width: number, strength: number]
+export const HOME_LAMPS: Record<'white' | 'warm' | 'sodium', Lamp[]> = ${JSON.stringify(homes)}`
+)
+for (const [name, svg] of Object.entries({ ...lights, ...drawCity() })) {
   await writeFile(path.join(outDir, name), svg)
 }
 
 const raw = ({ data, width, height }) => sharp(data, { raw: { width, height, channels: 4 } })
 for (const [name, pixels] of Object.entries(drawFog())) {
   await save(raw(pixels), name, { quality: 70, alphaQuality: 88 })
+}
+for (const [name, pixels] of Object.entries(drawClouds())) {
+  await save(raw(pixels), name, { quality: 60, alphaQuality: 80, smartSubsample: true })
 }
 for (const [name, pixels] of Object.entries(drawWeather())) {
   await save(raw(pixels), name, { quality: 66, alphaQuality: 80 })

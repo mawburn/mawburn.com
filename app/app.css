@@ -24,6 +24,42 @@
   --color-ink: #1e1815;
   --color-ember: #a45714;
 
+  /* The weather icons, on the dark ground: lights, land, clouds and what falls from them. */
+  --color-weather-sun: #ffd04f;
+  --color-weather-halo: #ffb35c;
+  --color-weather-moon: #fff0c2;
+  --color-weather-moon-dark: #4a4f66;
+  --color-weather-dusk: #d9654f;
+  --color-weather-mountain: #6488bd;
+  --color-weather-mountain-dusk: #3f5688;
+  --color-weather-snow-dusk: #d5cfe2;
+  --color-weather-fir: #2f8262;
+  --color-weather-fir-edge: #226349;
+  --color-weather-cloud: #eef3f8;
+  --color-weather-far-cloud: #bac8d8;
+  --color-weather-night-cloud: #c3cee3;
+  --color-weather-night-far-cloud: #8d9dbd;
+  --color-weather-storm: #a49cce;
+  --color-weather-storm-far: #7c74a8;
+  --color-weather-rain: #8fdcff;
+  --color-weather-snow: #ffffff;
+  --color-weather-bolt: #ffdc4a;
+  --color-weather-fog: #dfe8ea;
+
+  /* The official colors of the US air quality index, each with a darker edge. */
+  --color-aqi-good: #00e400;
+  --color-aqi-good-edge: color-mix(in oklab, var(--color-aqi-good) 65%, black);
+  --color-aqi-moderate: #ffff00;
+  --color-aqi-moderate-edge: color-mix(in oklab, var(--color-aqi-moderate) 65%, black);
+  --color-aqi-sensitive: #ff7e00;
+  --color-aqi-sensitive-edge: color-mix(in oklab, var(--color-aqi-sensitive) 65%, black);
+  --color-aqi-unhealthy: #ff0000;
+  --color-aqi-unhealthy-edge: color-mix(in oklab, var(--color-aqi-unhealthy) 65%, black);
+  --color-aqi-very-unhealthy: #8f3f97;
+  --color-aqi-very-unhealthy-edge: color-mix(in oklab, var(--color-aqi-very-unhealthy) 65%, black);
+  --color-aqi-hazardous: #7e0023;
+  --color-aqi-hazardous-edge: color-mix(in oklab, var(--color-aqi-hazardous) 65%, black);
+
   /* GitHub's own dark theme contribution colors. */
   --color-github-1: #0e4429;
   --color-github-2: #006d32;

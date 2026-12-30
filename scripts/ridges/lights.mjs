@@ -19,7 +19,7 @@ const degrees = v => (v * 180) / Math.PI
 const round = v => Math.round(v * 10) / 10
 
 /** The direction of a lamp, its degrees above eye level, and how far away it is. */
-function project(north, east, up) {
+export function project(north, east, up) {
   const n = (north - VIEW.north) * KM_NORTH
   const e = (east - VIEW.east) * KM_EAST
   const km = Math.hypot(n, e)
@@ -29,7 +29,7 @@ function project(north, east, up) {
 }
 
 /** Whether the hill across the valley leaves a lamp in view. */
-function isInView({ bearing, up }) {
+export function isInView({ bearing, up }) {
   const after = SKYLINES.acrossTheValley.findIndex(([at]) => at > bearing)
   if (after < 1) return false
   const [a, b] = [SKYLINES.acrossTheValley[after - 1], SKYLINES.acrossTheValley[after]]
@@ -76,7 +76,7 @@ const AREAS = [
   { box: [45.632, -122.69, 45.7, -122.52], up: 75, lamps: 122 },
 ]
 
-function placeLamps(random) {
+export function placeLamps(random) {
   const lamps = []
   const add = (north, east, up, kind) => {
     const lamp = project(north, east, up)
@@ -99,6 +99,8 @@ function placeLamps(random) {
   return lamps
 }
 
+export const SEED = 503
+
 /**
  * Air between flickers a distant lamp: most of the far ones, few of the near ones. Each of these
  * gets one of several layers, which scene.css dims at unrelated moments.
@@ -113,6 +115,14 @@ function twinkleLayer(near, random) {
   if (random() >= (isFar ? 0.7 : 0.16)) return 0
   return isFar ? 1 + Math.floor(random() * FAR_LAYERS) : FAR_LAYERS + 1
 }
+
+/**
+ * People turn their lights on and off: the lamps of homes that neither twinkle nor have a halo, but
+ * only some of the far ones, which hardly show. Red ones are beacons.
+ */
+const FAR_HOMES = 0.35
+const isSwitched = ({ kind, near }, lamp, luck) =>
+  kind === 'homes' && lamp !== 'red' && luck < (near < FAR ? FAR_HOMES : 1)
 
 function pick(mix, luck) {
   let sum = 0
@@ -143,15 +153,19 @@ ${content}
 
 /**
  * Lamps are dots of a round pen, sorted into a few pens by color, width and strength. Returns the
- * files by name: the steady lights and the layers that twinkle over them.
+ * files by name, the steady lights and the layers that twinkle over them, and the lamps that go on
+ * and off by color, each as [x, y, width, strength], which are in none of the files.
  */
 export function drawLights() {
-  const random = createRandom(503)
+  const random = createRandom(SEED)
   // Its own numbers, so that choosing layers moves and recolors no lamp.
   const flicker = createRandom(911)
+  const habits = createRandom(1207)
+  const homes = {}
   const layers = Array.from({ length: FAR_LAYERS + 2 }, () => new Map())
   const halos = {}
-  for (const { x, y, near, kind } of placeLamps(random)) {
+  for (const place of placeLamps(random)) {
+    const { x, y, near, kind } = place
     const isStreet = kind === 'street'
     const lamp = pick(MIXES[kind], random())
     // Far away no single lamp stands out.
@@ -163,7 +177,13 @@ export function drawLights() {
     const color = lamp === 'white' ? '' : `stroke="${hex(LAMPS[lamp])}" `
     const pen = `${color}stroke-width="${width.toFixed(1)}"${opacity}`
     // A lamp with a halo stays steady with it.
-    const pens = layers[isBright ? 0 : twinkleLayer(near, flicker)]
+    const layer = isBright ? 0 : twinkleLayer(near, flicker)
+    if (layer === 0 && !isBright && isSwitched(place, lamp, habits())) {
+      homes[lamp] ??= []
+      homes[lamp].push([round(x), round(y), Number(width.toFixed(1)), Number(strength.toFixed(1))])
+      continue
+    }
+    const pens = layers[layer]
     if (!pens.has(pen)) pens.set(pen, [])
     pens.get(pen).push([round(x), round(y)])
     if (isBright) {
@@ -206,5 +226,5 @@ ${paths(steady)}`
   twinkling.forEach((pens, i) => {
     files[`portland-lights-twinkle-${i + 1}.svg`] = svg(BAND.top, BAND.height, paths(pens))
   })
-  return files
+  return { files, homes }
 }
