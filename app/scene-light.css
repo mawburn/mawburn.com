@@ -1,6 +1,6 @@
 /* Written by scripts/ridges/index.mjs from palette.mjs. Do not edit. */
 .scene {
-  --dots-slate: #576574;
+  --dots-slate: rgb(115 130 146 / 80%);
   --sky-gold: linear-gradient(
     to top in oklab,
     var(--color-ground) 3px,

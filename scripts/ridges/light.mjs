@@ -113,7 +113,7 @@ const faintStars = Array.from({ length: 34 }, (_, i) => [
 
 export function drawLight() {
   const values = {
-    'dots-slate': hex(DOTS),
+    'dots-slate': translucent(...DOTS),
     'sky-gold': sky(SKIES.gold),
     'sky-day': sky(SKIES.day),
     'sky-dawn': sky(SKIES.dawn),

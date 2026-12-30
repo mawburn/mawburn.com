@@ -137,8 +137,8 @@ export const LIGHTS = {
   city: [[0.66, 0.075, 66], 0.26],
 }
 
-/** The dotted outlines of what bright clouds hide: halfway from their gray to the ink of the words. */
-export const DOTS = [0.5, 0.03, 250]
+/** The dotted outlines of what bright clouds hide, as [color, opacity]. */
+export const DOTS = [[0.6, 0.03, 250], 0.8]
 
 /** The dusting of snow by day, with the sun low, and at night. */
 export const DUSTING = {
