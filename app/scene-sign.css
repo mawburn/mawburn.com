@@ -1,0 +1,149 @@
+/*
+ * ---- The sign that points out Portland in the picture (components/scene/PortlandSign.tsx) ----
+ *
+ * It is drawn after the White Stag sign. By day one sees its painted metal and unlit
+ * bulbs, and when it is dark its neon and its lights. The caller places it; the tip of its arrow is
+ * the part that has to fit.
+ */
+.portland-sign {
+  /* The tip of the arrow, as fractions of the sign's width and height. */
+  --sign-tip-x: 0.9275;
+  --sign-tip-y: 0.982;
+
+  /* Paint of the arrow, for the cream lettering of a dark sky. */
+  --sign-paint: #ff7a85;
+
+  /* The dark rim that sets the unlit sign off from the land. Lit, it needs none. */
+  --sign-edge: #1f5a43;
+
+  /* The pale light in the tubes and bulbs. */
+  --sign-light: #fff3cf;
+
+  /*
+   * 0 unlit, 1 lit. It switches at once, like a real one, about a quarter of an hour after
+   * sunset and before sunrise. Any earlier, the orange lights would be lost on an orange sky.
+   */
+  --sign-lit: clamp(0, (var(--night) - 0.6) * 400, 1);
+
+  --lit: calc(var(--sign-lit) * 100%);
+
+  display: block;
+  width: clamp(110px, calc(var(--scene) * 0.3), 150px);
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene[data-ink='dark'] .portland-sign {
+  --sign-paint: #c21f3a;
+}
+@media (max-width: 520px) {
+  .portland-sign {
+    width: 96px;
+  }
+}
+
+.sign-scaffold {
+  stroke: #2c3a40;
+  stroke-width: 0.5;
+  opacity: calc(0.45 - var(--sign-lit) * 0.35);
+}
+/* Behind the state and the stag, so that it shows only around them. */
+.sign-edge {
+  stroke: var(--sign-edge);
+  stroke-width: 3.6;
+  opacity: calc(1 - var(--sign-lit));
+}
+.sign-state {
+  stroke: color-mix(in oklab, #ff7a3c var(--lit), #e2b52c);
+  stroke-width: 1.5;
+}
+
+.sign-edge:has(+ .stag-body) {
+  stroke-width: 4.4;
+}
+.stag-body {
+  fill: color-mix(in oklab, #1d3f66 var(--lit), #f7f8f5);
+}
+.stag-stripe {
+  stroke: color-mix(in oklab, #7fc4f5 var(--lit), #d3dade);
+  stroke-width: 0.8;
+}
+.stag-tube {
+  stroke: #6cc4ff;
+  stroke-width: 2.9;
+  opacity: var(--sign-lit);
+}
+.stag-core {
+  stroke: color-mix(in oklab, #f2faff var(--lit), #fbfbf8);
+  stroke-width: calc(1.9 - var(--sign-lit) * 0.8);
+}
+
+/* A dash of no length with a round cap is a dot, so one line carries all the bulbs of a word. */
+.word-edge {
+  stroke: color-mix(in oklab, #3fd473 var(--lit), var(--sign-edge));
+  stroke-width: calc(6.6 - var(--sign-lit) * 1.5);
+}
+.word-trough {
+  stroke: color-mix(in oklab, #b5681a var(--lit), #f1e9cf);
+  stroke-width: 3.8;
+}
+.word-glow {
+  stroke: #ffb545;
+  stroke-width: 2.8;
+  stroke-dasharray: 0 2.7;
+  opacity: calc(var(--sign-lit) * 0.75);
+}
+.word-bulbs {
+  stroke: color-mix(in oklab, var(--sign-light) var(--lit), #a08f63);
+  stroke-width: 1.5;
+  stroke-dasharray: 0 2.7;
+}
+
+.sign-arrow {
+  fill: color-mix(in oklab, var(--sign-light) var(--lit), var(--sign-paint));
+  stroke: color-mix(in oklab, #ff4f2e var(--lit), var(--sign-paint));
+  stroke-width: 1.9;
+}
+/*
+ * The arrow draws itself dot by dot, from its first bulb to the head, which drops into place. It
+ * stands for a second, then goes out in the same order.
+ */
+.sign-arrow > * {
+  animation: sign-bulb 4.8s linear calc(var(--turn-on) * 0.1s - 4s) infinite backwards;
+}
+.sign-arrow > path {
+  animation-name: sign-bulb, sign-head;
+}
+@keyframes sign-bulb {
+  0%,
+  61%,
+  100% {
+    opacity: 0;
+  }
+  2%,
+  59% {
+    opacity: 1;
+  }
+}
+@keyframes sign-head {
+  0%,
+  61%,
+  100% {
+    transform: translateY(-3px);
+  }
+  4%,
+  59% {
+    transform: none;
+  }
+}
+
+.scene[data-paused='true'] .sign-arrow > * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign-arrow > * {
+    animation: none;
+  }
+}

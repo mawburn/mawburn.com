@@ -1,11 +1,6 @@
 /** Fog banks and sky grain as raw RGBA pixels. */
-import { clamp, createRandom, planeNoise } from './noise.mjs'
+import { clamp, createRandom, planeNoise, smoothstep } from './noise.mjs'
 import { FOG, rgb } from './palette.mjs'
-
-const smoothstep = (a, b, x) => {
-  const t = clamp((x - a) / (b - a))
-  return t * t * (3 - 2 * t)
-}
 
 const CELLS = 4
 
@@ -40,10 +35,10 @@ function bank({ seed, color, rows, width = 768, height = 154 }) {
 }
 
 export const drawFog = () => ({
-  'fog-warm': bank({ seed: 1234, color: rgb(FOG.warm), rows: 2.2 }),
-  'fog-sage': bank({ seed: 4321, color: rgb(FOG.sage), rows: 2.4 }),
-  'fog-near': bank({ seed: 777, color: rgb(FOG.near), rows: 2.4 }),
-  'fog-wisp': bank({ seed: 9090, color: rgb(FOG.wisp), rows: 2.8 }),
+  'mist-far': bank({ seed: 1234, color: rgb(FOG.far), rows: 2.2 }),
+  'mist-mid': bank({ seed: 4321, color: rgb(FOG.mid), rows: 2.4 }),
+  'mist-near': bank({ seed: 777, color: rgb(FOG.near), rows: 2.4 }),
+  'mist-wisp': bank({ seed: 9090, color: rgb(FOG.wisp), rows: 2.8 }),
 })
 
 /** One or two 8-bit steps of noise over the sky, so its long dark gradient cannot band. */

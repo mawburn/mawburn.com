@@ -285,7 +285,7 @@ describe('structuredData', () => {
         ],
         jobTitle: 'Senior / Staff Software Engineer',
         description:
-          'Senior/Staff-level software engineer with nearly 15 years of professional experience building full-stack products, high-scale systems, developer tooling, and software platforms.',
+          'Senior/Staff-level software engineer with 15 years of professional experience building full-stack products, high-scale systems, developer tooling, and software platforms.',
       })
       expect(result.knowsAbout).toContain('TypeScript')
     })

@@ -1,6 +1,6 @@
 /** The sky and its lights as CSS custom properties, for app/scene-light.css. */
 import { clamp, createRandom, lerp } from './noise.mjs'
-import { DUSTING, GLOOM, hex, LIGHTS, rgb, SKIES, SMOKE } from './palette.mjs'
+import { DOTS, DUSTING, GLOOM, hex, LAMPS, LIGHTS, rgb, SKIES, SMOKE } from './palette.mjs'
 
 const translucent = (color, alpha) =>
   `rgb(${rgb(color).join(' ')} / ${Number((alpha * 100).toFixed(1))}%)`
@@ -71,8 +71,9 @@ const veil = `linear-gradient(to top, ${[
 const gloom = `linear-gradient(to top, ${[
   [0, 1],
   [0.55, 0.9],
-  [0.74, 0.8],
-  [0.95, 0],
+  // Up to the highest crest only, so that the sky stays bright.
+  [0.68, 0.75],
+  [0.8, 0],
 ]
   .map(([at, alpha]) => `${translucent(GLOOM, alpha)} ${height(at)}`)
   .join(', ')})`
@@ -112,26 +113,32 @@ const faintStars = Array.from({ length: 34 }, (_, i) => [
 
 export function drawLight() {
   const values = {
+    'dots-slate': hex(DOTS),
     'sky-gold': sky(SKIES.gold),
     'sky-day': sky(SKIES.day),
     'sky-dawn': sky(SKIES.dawn),
-    'sky-snow': sky(SKIES.snow),
+    'sky-gray': sky(SKIES.gray),
     'sky-copper': sky(SKIES.copper),
     'sky-night': sky(SKIES.night),
     'sky-moonless': sky(SKIES.moonless),
     'sky-veil': veil,
-    gloom,
+    'land-gloom': gloom,
     stars,
     'stars-faint': faintStars,
     'light-sun': `${light(LIGHTS.core, '22% 30% at 50% 50%')}, ${light(LIGHTS.sun)}`,
     'light-halo': light(LIGHTS.halo),
     'light-moon': light(LIGHTS.moon),
+    'light-veiled': light(LIGHTS.veiled),
     'light-spill': light(LIGHTS.spill),
     'light-dusk': light(LIGHTS.dusk),
     'light-dawn': light(LIGHTS.dawn),
     'light-city': light(LIGHTS.city),
     ...Object.fromEntries(
       Object.entries(DUSTING).map(([hour, color]) => [`snow-${hour}`, hex(color)])
+    ),
+    // Of the homes in home-lamps.ts.
+    ...Object.fromEntries(
+      ['white', 'warm', 'sodium'].map(lamp => [`lamp-${lamp}`, hex(LAMPS[lamp])])
     ),
   }
   const lines = Object.entries(values).map(([name, value]) => `--${name}: ${value};`)

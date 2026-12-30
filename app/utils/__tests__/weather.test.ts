@@ -11,7 +11,17 @@ type Fields = {
   icon?: string | null
   presentWeather?: { weather: string }[]
   celsius?: number | null
+  windSpeed?: unknown
+  windGust?: unknown
+  windDirection?: unknown
 }
+
+const kmh = (value: number | null) => ({ unitCode: 'wmoUnit:km_h-1', value, qualityControl: 'V' })
+const degrees = (value: number | null) => ({
+  unitCode: 'wmoUnit:degree_(angle)',
+  value,
+  qualityControl: 'V',
+})
 
 // Shaped like a KPDX observation.
 const observation = ({ celsius = 6, ...fields }: Fields = {}) => ({
@@ -22,6 +32,9 @@ const observation = ({ celsius = 6, ...fields }: Fields = {}) => ({
     icon: `${ICONS}/night/ovc?size=medium`,
     presentWeather: [],
     temperature: { unitCode: 'wmoUnit:degC', value: celsius, qualityControl: 'V' },
+    windSpeed: kmh(22.212),
+    windGust: kmh(null),
+    windDirection: degrees(170),
     ...fields,
   },
 })
@@ -35,15 +48,21 @@ describe('parseObservation', () => {
       condition: 'cloudy',
       label: 'Cloudy',
       temperatureF: 43,
+      windMph: 14,
+      gustMph: null,
+      windFrom: 170,
       snowCover: false,
     })
   })
 
   it.each([
     ['Clear', 'day/skc', 'clear', 'Clear'],
-    ['Mostly Clear', 'night/few', 'clear', 'Mostly clear'],
+    ['Mostly Clear', 'night/few', 'mostly-clear', 'Mostly clear'],
+    ['A Few Clouds and Breezy', 'day/wind_few', 'mostly-clear', 'A few clouds and breezy'],
     ['Partly Cloudy', 'night/sct', 'partly-cloudy', 'Partly cloudy'],
-    ['Mostly Cloudy', 'day/bkn', 'cloudy', 'Mostly cloudy'],
+    ['Mostly Cloudy', 'day/bkn', 'mostly-cloudy', 'Mostly cloudy'],
+    ['Cloudy', 'day/ovc', 'cloudy', 'Cloudy'],
+    ['Overcast', 'day/ovc', 'cloudy', 'Overcast'],
     ['Fair and Windy', 'day/wind_skc', 'clear', 'Fair and windy'],
     ['Fog/Mist', 'day/fog', 'fog', 'Fog'],
     ['Haze', 'day/haze', 'fog', 'Haze'],
@@ -60,7 +79,9 @@ describe('parseObservation', () => {
   })
 
   it.each([
-    ['day/wind_bkn', 'cloudy', 'Cloudy'],
+    ['day/wind_few', 'mostly-clear', 'Mostly clear'],
+    ['day/wind_bkn', 'mostly-cloudy', 'Mostly cloudy'],
+    ['day/wind_ovc', 'cloudy', 'Cloudy'],
     ['day/tsra_sct,40/rain,20', 'storm', 'Thunderstorms'],
     ['night/rain_showers,30/sct', 'rain', 'Rain'],
   ])('falls back to the icon %s', (icon, condition, label) => {
@@ -93,6 +114,28 @@ describe('parseObservation', () => {
 
   it('allows a missing temperature', () => {
     expect(parseObservation(observation({ celsius: null }), NOW)?.temperatureF).toBeNull()
+  })
+
+  it('reads gusts', () => {
+    expect(parseObservation(observation({ windGust: kmh(40.752) }), NOW)?.gustMph).toBe(25)
+  })
+
+  it.each([
+    ['calm', { windSpeed: kmh(0), windDirection: degrees(0) }, { windMph: 0, windFrom: null }],
+    ['variable', { windDirection: degrees(null) }, { windMph: 14, windFrom: null }],
+    ['not reported', { windSpeed: kmh(null) }, { windMph: null, windFrom: null }],
+    [
+      'missing',
+      { windSpeed: undefined, windGust: undefined, windDirection: undefined },
+      { windMph: null, gustMph: null, windFrom: null },
+    ],
+    [
+      'in unknown units',
+      { windSpeed: { unitCode: 'wmoUnit:kt', value: 9 }, windDirection: 170 },
+      { windMph: null, windFrom: null },
+    ],
+  ])('allows wind that is %s', (_, fields, wind) => {
+    expect(parseObservation(observation(fields), NOW)).toMatchObject(wind)
   })
 
   it.each([
@@ -144,6 +187,29 @@ describe('fetchPortlandWeather', () => {
 
     await expect(fetchPortlandWeather()).resolves.toMatchObject({ label: 'Cloudy' })
     expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('takes a missing wind from the newest observation that has it', async () => {
+    const windless = observation({ textDescription: 'Light Rain', windSpeed: kmh(null) })
+    fetchMock
+      .mockResolvedValueOnce(Response.json(windless))
+      .mockResolvedValueOnce(
+        Response.json({ features: [windless, observation({ windSpeed: kmh(16.094) })] })
+      )
+
+    await expect(fetchPortlandWeather()).resolves.toMatchObject({
+      label: 'Light rain',
+      windMph: 10,
+      windFrom: 170,
+    })
+  })
+
+  it('does without the wind when the observations before it cannot be read', async () => {
+    fetchMock
+      .mockResolvedValueOnce(Response.json(observation({ windSpeed: kmh(null) })))
+      .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+
+    await expect(fetchPortlandWeather()).resolves.toMatchObject({ label: 'Cloudy', windMph: null })
   })
 
   it.each([

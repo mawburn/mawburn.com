@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import type { Contributions } from '~/utils/github-contributions'
+import { NO_REPORT } from '~/utils/weather-report'
 import { Welcome } from '~/welcome/welcome'
 
 const posts = [
@@ -32,7 +33,7 @@ const contributions: Contributions = {
 const renderWelcome = (recentPosts = posts, activity: Contributions | null = contributions) =>
   render(
     <MemoryRouter>
-      <Welcome recentPosts={recentPosts} contributions={activity} />
+      <Welcome recentPosts={recentPosts} contributions={activity} report={NO_REPORT} />
     </MemoryRouter>
   )
 

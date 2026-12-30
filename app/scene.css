@@ -1,8 +1,11 @@
 @import './scene-light.css';
+@import './scene-wind.css';
+@import './scene-city.css';
+@import './scene-sign.css';
 
 /*
- * The picture on the home page: the view north-east over forested ridges to Mount St. Helens, at
- * Portland's time and in Portland's weather.
+ * The picture on the home page: the view north-east over forested ridges to Mount Rainier, Mount
+ * St. Helens and Mount Adams, at Portland's time and in Portland's weather.
  *
  * Everything is measured from the foot of the ridge in units of --scene, the height of the drawing
  * (it is four times as wide), so sky, skyline and fog line up at every size. The words above always
@@ -34,16 +37,21 @@
   --lean: 0.25;
 
   /* Weather, set below for each condition. */
-  --pale: 0; /* pale clouds */
-  --dark: 0; /* dark clouds */
+  --heavy: 0; /* how dark they are */
+  --gloom: 0; /* daylight they keep from the land */
   --veil: 0; /* overcast smoke in the sky */
   --storm: 0;
+  --gray: 0; /* a sky without blue */
   --mist: 0;
   --rain: 0;
   --snow: 0;
   --clear: 1; /* strength of sun and moon */
+  --hidden: 0; /* strength of the ring that marks them behind clouds */
+  --haze: 0; /* how much of the mountains is lost in it */
   --stars-out: 1;
-  /* From gold to copper, complete when a third of the night has fallen. */
+  /* 1 around sunrise and sunset, when low light warms the land; less of it behind clouds. */
+  --gold: calc((1 - var(--day)) * (1 - var(--night)) * (0.5 + var(--clear) * 0.5));
+  /* From gold to the blue hour, complete when a third of the night has fallen. */
   --turn: min(1, var(--night) * 3.2);
   /* Night is dark enough without it. */
   --dim: calc(var(--storm) * (1 - var(--night)));
@@ -54,7 +62,7 @@
   /* Sun and moon move between these heights, from behind the far ridge to just under the links. */
   --low: calc(var(--scene) * 0.705);
   --high: calc(var(--roof) - var(--disc) * 0.5 - 12px);
-  /* How much further out a summer sun sets on screens that the mountain fills. */
+  /* How much further out a summer sun sets on narrow screens. */
   --tuck: 0vw;
   /* How far the time reaches out from its disc, as a part of the screen's width. */
   --label-reach: 0.19;
@@ -63,83 +71,142 @@
   /* How dark a night is without the moon's light. */
   --moonless: calc(var(--night) * (1 - var(--moonlight)));
 
-  --mountain-x: -20vw;
-  --mountain-width: calc(var(--scene) * 1.12);
-  --mountain-foot: calc(var(--scene) * 0.7);
-  --summit: calc(var(--mountain-foot) + var(--mountain-width) * 0.185);
+  /*
+   * The mountains are drawn at one scale, 7 degrees of the horizon wide. From the west hills
+   * Mount St. Helens stands north-north-east and Mount Adams 22 degrees to its right, so they are
+   * 3.16 widths apart. Each foot is just behind the crest in front of it.
+   * --summit is just above the higher one.
+   */
+  --mountain-width: calc(var(--scene) * 0.46);
+  --mountains-apart: 3.16;
+  --mountains-middle: -2.5vw;
+  /* The drawings go on below the foot, 100 of 1360 units, to end behind the crest. */
+  --cut: calc(var(--mountain-width) * 100 / 1360);
+  --mountains-reach: calc(var(--mountains-apart) * var(--mountain-width) / 2);
+  --st-helens-x: calc(var(--mountains-middle) - var(--mountains-reach));
+  --mt-adams-x: calc(var(--mountains-middle) + var(--mountains-reach));
+  /* 2.85 degrees to the left of Mount St. Helens and mostly behind it (see mountain.mjs). */
+  --mt-rainier-x: calc(var(--st-helens-x) - var(--mountain-width) * 0.407);
+  --st-helens-foot: calc(var(--scene) * 0.7015);
+  --mt-adams-foot: calc(var(--scene) * 0.702);
+  --summit: calc(var(--scene) * 0.8);
+  /* The part of the ridges left of the middle of the screen. */
+  --ridges-shift: 0.5;
+
+  /* Words and arrow: cream on a dark sky, ink on a bright one. sky-view.ts decides. */
+  --lettering: var(--color-cream);
+  /* The dotted outlines go along, but stay quieter than the words. */
+  --dots: var(--color-cream);
 
   position: relative;
   isolation: isolate;
-  /* The soft patch behind the time may reach past the edge of a phone. */
-  overflow-x: clip;
   /* Runs up behind the navigation. */
   margin-top: calc(var(--spacing-nav) * -1);
   padding-top: var(--spacing-nav);
   padding-bottom: var(--roof);
 }
+.scene[data-ink='dark'] {
+  --lettering: var(--color-ink);
+  --dots: var(--dots-slate);
+}
+.scene[data-weather='mostly-clear'] {
+  --stars-out: 0.8;
+}
 .scene[data-weather='partly-cloudy'] {
-  --pale: 0.7;
+  --gloom: 0.05;
   --stars-out: 0.6;
 }
+.scene[data-weather='mostly-cloudy'] {
+  --gloom: 0.15;
+  --gray: 0.25;
+  --veil: 0.06;
+  --clear: 0.95;
+  --haze: 0.2;
+  --hidden: 0.6;
+  --stars-out: 0.3;
+}
 .scene[data-weather='cloudy'] {
-  --pale: 1;
-  --dark: 0.4;
-  --veil: 0.18;
-  --clear: 0.9;
-  --stars-out: 0.15;
+  --gloom: 0.32;
+  --gray: 0.85;
+  --veil: 0.2;
+  --clear: 0.25;
+  --haze: 0.45;
+  --hidden: 1;
+  --stars-out: 0;
 }
 .scene[data-weather='fog'] {
   --mist: 1;
+  --gray: 0.7;
   --veil: 0.12;
   --clear: 0.7;
+  --haze: 0.8;
   --stars-out: 0.2;
 }
 .scene[data-weather='rain'] {
-  --pale: 0.45;
-  --dark: 0.75;
+  --heavy: 0.38;
+  --gloom: 0.44;
+  --gray: 0.9;
   --veil: 0.5;
   --mist: 0.25;
   --rain: 0.62;
-  --clear: 0.55;
+  --clear: 0.15;
+  --haze: 0.8;
+  --hidden: 1;
   --stars-out: 0;
 }
 .scene[data-weather='storm'] {
-  --pale: 0.12;
-  --dark: 1;
+  --heavy: 1;
+  --gloom: 0.74;
+  --gray: 0.9;
   --veil: 0.95;
   --storm: 1;
   --rain: 0.8;
-  --clear: 0.3;
+  --clear: 0.1;
+  --haze: 0.85;
+  --hidden: 1;
   --stars-out: 0;
 }
 .scene[data-weather='snow'] {
-  --pale: 0.55;
-  --dark: 0.1;
+  --heavy: 0.15;
+  --gloom: 0.14;
+  --gray: 0.8;
+  --veil: 0.1;
   --mist: 0.2;
   --snow: 0.75;
-  --clear: 0.6;
-  --stars-out: 0.1;
+  --clear: 0.2;
+  --haze: 0.8;
+  --hidden: 1;
+  --stars-out: 0;
 }
 @media (max-width: 1399px) {
   .scene {
     --label-reach: 0.28;
-    --mountain-width: calc(var(--scene) * 0.95);
   }
 }
 @media (max-width: 860px) {
   .scene {
+    /* The drawing is cropped here; slide it so the gap towards the city stays in view. */
+    --ridges-shift: 0.62;
     --tuck: 6.5vw;
     --label-reach: 0.46;
-    --mountain-width: calc(var(--scene) * 0.9);
-    --mountain-foot: calc(var(--scene) * 0.69);
+    --mountain-width: calc(var(--scene) * 0.32);
+    /* Above the foothills, which are higher in this part of the drawing. */
+    --mt-adams-foot: calc(var(--scene) * 0.735);
+  }
+}
+@media (max-width: 520px) {
+  .scene {
+    --ridges-shift: 0.72;
   }
 }
 @media (max-width: 520px) {
   .scene {
     --label-reach: 0.52;
-    --mountain-x: -19vw;
-    --mountain-width: calc(var(--scene) * 0.72);
-    --mountain-foot: calc(var(--scene) * 0.655);
+    /* Closer together than they are, so that a phone shows both. */
+    --mountain-width: calc(var(--scene) * 0.31);
+    --mountains-apart: 2.2;
+    --mountains-middle: 0vw;
+    --st-helens-foot: calc(var(--scene) * 0.725);
   }
 }
 
@@ -176,10 +243,10 @@
   background: url('/images/ridges/grain.webp'), var(--sky-dawn);
   opacity: calc(var(--dawn) * 0.85);
 }
-/* Thin enough that the usual hour shows through. */
-.air-snow {
-  background: var(--sky-snow);
-  opacity: 0.75;
+/* Bad weather by day: thin enough that the usual hour shows through, most of all a low sun. */
+.air-gray {
+  background: var(--sky-gray);
+  opacity: calc(var(--gray) * (0.5 + var(--day) * 0.5));
 }
 .air-night {
   background: url('/images/ridges/grain.webp'), var(--sky-night);
@@ -217,8 +284,7 @@
 /* ---- Lights: points at the foot of the middle, moved by transforms ---- */
 .glow,
 .afterglow,
-.disc,
-.mountain {
+.disc {
   left: 50%;
   bottom: 0;
 }
@@ -232,7 +298,11 @@
 }
 .glow {
   transform: translate(calc(var(--horizon) * 100vw), calc(var(--scene) * -0.74));
-  opacity: calc((1 - var(--night)) * (0.45 + var(--clear) * 0.55) * (1 - var(--storm) * 0.6));
+  /* By day the sun hardly colors the blue around it. */
+  opacity: calc(
+    (1 - var(--night)) * (0.45 + var(--clear) * 0.55) * (1 - var(--storm) * 0.6) *
+      (1 - var(--day) * 0.6)
+  );
 }
 .glow::before {
   width: calc(var(--scene) * 2.6);
@@ -252,22 +322,53 @@
 .scene[data-twilight='dawn'] .afterglow::before {
   background: var(--light-dawn);
 }
-.sun {
+/*
+ * Haze and night thin the mountains out, so they cannot hide what passes behind them. Their shapes
+ * are cut out of sun and moon instead.
+ */
+.heavens {
+  inset: 0;
+  mask-image:
+    url('/images/ridges/st-helens-shape.svg'), url('/images/ridges/mt-adams-shape.svg'),
+    url('/images/ridges/mt-rainier-shape.svg'), linear-gradient(#000, #000);
+  mask-size:
+    var(--mountain-width) auto,
+    var(--mountain-width) auto,
+    var(--mountain-width) auto,
+    auto;
+  mask-position:
+    left calc(50% + var(--st-helens-x)) bottom calc(var(--st-helens-foot) - var(--cut)),
+    left calc(50% + var(--mt-adams-x)) bottom calc(var(--mt-adams-foot) - var(--cut)),
+    left calc(50% + var(--mt-rainier-x)) bottom calc(var(--st-helens-foot) - var(--cut)),
+    0 0;
+  mask-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  mask-composite: exclude;
+}
+.disc {
+  position: absolute;
+}
+.sun,
+.sun-ring {
   transform: translate(
     calc(var(--sun-across) * 100vw - var(--sun-tuck) * var(--tuck)),
     calc((var(--low) + (var(--high) - var(--low)) * var(--sun-lift)) * -1)
   );
+}
+.sun {
   opacity: 0;
 }
 .scene[data-sun='up'] .sun {
   opacity: var(--clear);
 }
-.moon {
+.moon,
+.moon-ring {
   --size: calc(var(--disc) * 0.92);
   transform: translate(
     calc(var(--moon-across) * 100vw - var(--moon-tuck) * var(--tuck)),
     calc((var(--low) + (var(--high) - var(--low)) * var(--moon-lift)) * -1)
   );
+}
+.moon {
   /* By day only in a clear sky, and only where it does not meet the time. */
   opacity: calc(
     var(--moon) * var(--clear) * (1 - (1 - var(--night)) * min(1, var(--veil) * 6 + var(--mist))) *
@@ -347,20 +448,38 @@
   opacity: calc(0.25 + var(--night) * 0.75);
 }
 
-/* ---- Mount St. Helens: sun and moon pass behind it, clouds in front ---- */
-.mountain {
-  /* 1 around sunrise and sunset. */
-  --gold: calc((1 - var(--day)) * (1 - var(--night)));
+/* ---- The mountains: sun and moon pass behind them, and so
+   does a closed layer of cloud; the others pass in front ---- */
+.mountain,
+.skyline {
+  left: 50%;
+  bottom: 0;
   width: var(--mountain-width);
-  aspect-ratio: 1360 / 264;
-  transform: translate(calc(var(--mountain-x) - 50%), calc(var(--mountain-foot) * -1));
+  aspect-ratio: 1360 / 364;
+  transform: translate(calc(var(--x) - 50%), calc(var(--cut) - var(--foot)));
+}
+.mountain {
   filter: brightness(
-      calc(1 - var(--night) * 0.6 - var(--moonless) * 0.12 - var(--gold) * 0.06 - var(--dim) * 0.4)
+      calc(
+        1 - var(--night) * 0.5 - var(--moonless) * 0.2 - var(--gold) * 0.06 - var(--dim) * 0.4 -
+          var(--gloom) * (1 - var(--storm)) * (1 - var(--night)) * 0.35
+      )
     )
-    sepia(calc(var(--night) * 0.4 + var(--gold) * 0.3))
-    saturate(calc(1 - var(--night) * 0.35 + var(--gold) * 0.25))
-    hue-rotate(calc(var(--night) * -16deg - var(--gold) * 6deg - var(--dawn) * 12deg));
-  opacity: calc(1 - var(--mist) * 0.8 - var(--veil) * 0.5 - var(--dark) * 0.15);
+    sepia(calc(var(--gold) * 0.5)) saturate(calc(1 + var(--gold) * 0.7))
+    hue-rotate(calc(var(--gold) * -24deg - var(--dawn) * 6deg));
+  opacity: calc((1 - var(--haze)) * (1 - var(--night) * 0.12));
+}
+.st-helens {
+  --x: var(--st-helens-x);
+  --foot: var(--st-helens-foot);
+}
+.mt-rainier {
+  --x: var(--mt-rainier-x);
+  --foot: var(--st-helens-foot);
+}
+.mt-adams {
+  --x: var(--mt-adams-x);
+  --foot: var(--mt-adams-foot);
 }
 .mountain img {
   position: absolute;
@@ -370,41 +489,152 @@
   /* Chrome outlines a picture that failed to load; the edge is empty anyway. */
   clip-path: inset(2px);
 }
-/* Lit from the left, over the one lit from the right. */
+/* Lit from the left, over the one lit from the right. Clouds light both sides alike. */
 .mountain img + img {
-  opacity: clamp(0, 0.5 - var(--lean) * 2.4, 1);
+  opacity: clamp(0, 0.5 - var(--lean) * 2.4 * var(--clear), 1);
+  transition: opacity 2.5s ease-in-out;
 }
 
-/* ---- Clouds: two copies side by side; sliding by one copy loops with no seam ---- */
+/*
+ * ---- Clouds: a drawing twice side by side; sliding by one of them loops with no seam ----
+ * One kind of drawing for each amount of cloud. scene/clouds.ts picks the drawing, its start and
+ * mirror once per visit, and sets the speeds from the wind: across the view, and along it.
+ *
+ * Clouds that go away shrink towards the horizon, and backwards they come closer. For that to go on
+ * without an end, two copies take turns: each fades in large and out small, half a loop apart.
+ */
 .cloud {
+  --pace: 520s;
+  /* How much of either copy shows halfway, when both do. */
+  --both: 0.7;
   left: 50%;
+  bottom: calc(var(--scene) * 0.7);
   width: calc(var(--scene) * 8);
   height: calc(var(--scene) * 0.5);
   margin-left: calc(var(--scene) * -2);
-  filter: brightness(calc(1 - var(--turn) * 0.3 - var(--night) * 0.4 - var(--dim) * 0.35))
-    saturate(calc(1 - var(--night) * 0.4));
-  animation: drift linear infinite;
 }
-.cloud > div {
+.cloud-copy {
+  position: absolute;
+  inset: 0;
+  filter: brightness(
+      calc(
+        1 - var(--gold) * 0.1 - var(--turn) * 0.3 - var(--night) * 0.4 - var(--moonless) * 0.06 -
+          var(--heavy) * (1 - var(--night)) * 0.46
+      )
+    )
+    sepia(calc(var(--gold) * 0.45)) saturate(calc(1 + var(--gold) * 1.1 + var(--night) * 2))
+    hue-rotate(calc(var(--gold) * -30deg));
+  /* On the horizon in the middle of the screen. */
+  transform-origin: 25% 100%;
+  animation:
+    drift var(--pace) linear infinite,
+    recede 150s linear infinite;
+}
+.cloud-copy + .cloud-copy {
+  --further: 0.37;
+  opacity: 0;
+  animation-delay:
+    0s,
+    -75s;
+}
+.cloud-copy > div {
   height: 100%;
+  background-image: var(--drawing);
   background-repeat: repeat-x;
   background-size: 50% 100%;
+  /* A start of 1 is one whole copy further. */
+  background-position-x: calc((var(--from) + var(--further, 0)) * 100%);
+  transform: scaleX(var(--mirror));
 }
-.cloud-lit {
-  bottom: calc(var(--scene) * 0.7);
-  opacity: var(--pale);
-  animation-duration: 520s;
+.cloud-few {
+  --drawing: var(--clouds-few);
 }
-.cloud-lit > div {
-  background-image: url('/images/ridges/cloud-lit.webp');
+.cloud-scattered {
+  --drawing: var(--clouds-scattered);
 }
-.cloud-dark {
-  bottom: calc(var(--scene) * 0.79);
-  opacity: var(--dark);
-  animation-duration: 390s;
+.cloud-broken {
+  --drawing: var(--clouds-broken);
 }
-.cloud-dark > div {
-  background-image: url('/images/ridges/cloud-dark.webp');
+/* Closed, so the sky must not show through while the copies change. */
+.cloud-deck {
+  --drawing: var(--clouds-deck);
+  --both: 0.87;
+}
+/* Lower than the rest, and so faster. */
+.cloud-ragged {
+  --drawing: var(--clouds-ragged);
+  --pace: 390s;
+}
+@keyframes recede {
+  0% {
+    scale: 1.4;
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: var(--both);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+/*
+ * ---- What the clouds hide: a dotted ring in a soft glow for sun and moon, a dotted line along
+ * the mountains ----
+ * Over the clouds. Sun and moon still pass behind the mountains.
+ */
+.veiled {
+  --size: var(--disc);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  opacity: 0;
+}
+.veiled::before,
+.veiled > svg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.veiled::before {
+  content: '';
+  width: calc(var(--disc) * 4);
+  height: calc(var(--disc) * 4);
+  background: var(--light-veiled);
+  opacity: calc(1 - var(--storm) * 0.75);
+}
+.veiled > svg {
+  width: var(--size);
+  height: var(--size);
+}
+.dots {
+  overflow: visible;
+  fill: none;
+  stroke: var(--dots);
+  stroke-width: calc(var(--disc) * 0.05);
+  stroke-linecap: round;
+}
+/* Dashes without length are dots, as far apart as makes 28 go round the sun and 26 the moon. */
+.dots path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0 calc(var(--disc) * var(--apart, 0.10771));
+}
+.scene[data-sun='up'] .sun-ring {
+  opacity: var(--hidden);
+}
+.moon-ring {
+  --apart: 0.10672;
+  opacity: calc(var(--hidden) * var(--moon) * var(--night));
+}
+.moon-ring::before {
+  background: var(--light-moon);
+}
+.skyline {
+  opacity: clamp(0, (var(--haze) - 0.3) * 6, 1);
 }
 
 /* ---- Ridges ---- */
@@ -413,7 +643,7 @@
   bottom: -1px;
   height: var(--scene);
   aspect-ratio: 4;
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--ridges-shift) * -100%));
 }
 .scene-ridges > img {
   position: absolute;
@@ -422,37 +652,38 @@
   height: 100%;
   clip-path: inset(2px 0 0);
 }
-/* On narrow screens the drawing is cropped; slide it so the bright gap stays in view. */
-@media (max-width: 860px) {
-  .scene-ridges {
-    transform: translateX(-57%);
-  }
-}
-@media (max-width: 520px) {
-  .scene-ridges {
-    transform: translateX(-64%);
-  }
-}
 /*
- * Night is a static filter on the same drawings. The hue turns early, so that half-dark gold goes to
- * copper and not to olive. Brightness comes first: turned at full brightness, red would clip and
- * leave green. The nearest ridge is always the page's color.
+ * Low sun and night are static filters on the same drawings: warmed while the sun is low, then
+ * darkened and turned towards blue, as eyes see by moonlight. The nearest ridge is always the
+ * page's color.
  */
 .ridge-1 {
-  filter: brightness(calc(1 - var(--night) * 0.74 - var(--moonless) * 0.06))
-    hue-rotate(calc(var(--turn) * -22deg)) saturate(calc(1 - var(--night) * 0.45));
+  /* Its crest stands above most of the gloom, and would outshine a dark sky. */
+  --shade: calc(var(--gloom) * (1 - var(--night)));
+  filter: brightness(
+      calc(
+        1 - var(--turn) * 0.18 - var(--night) * 0.56 - var(--moonless) * 0.06 - var(--shade) * 0.32
+      )
+    )
+    sepia(calc(var(--gold) * 0.55))
+    saturate(calc(1 + var(--gold) * 0.7 + var(--night) * 0.7 - var(--shade) * 0.9))
+    hue-rotate(calc(var(--gold) * -26deg));
+  transition: filter 2.5s ease-in-out;
 }
 .ridge-2 {
-  filter: brightness(calc(1 - var(--night) * 0.74 - var(--moonless) * 0.06))
-    hue-rotate(calc(var(--turn) * -20deg)) saturate(calc(1 - var(--night) * 0.42));
+  filter: brightness(calc(1 - var(--turn) * 0.18 - var(--night) * 0.56 - var(--moonless) * 0.06))
+    sepia(calc(var(--gold) * 0.5)) saturate(calc(1 + var(--gold) * 0.6 + var(--night) * 0.8))
+    hue-rotate(calc(var(--night) * 34deg + var(--gold) * -24deg));
 }
 .ridge-3 {
-  filter: brightness(calc(1 - var(--night) * 0.68 - var(--moonless) * 0.06))
-    hue-rotate(calc(var(--turn) * -20deg)) saturate(calc(1 - var(--night) * 0.38));
+  filter: brightness(calc(1 - var(--turn) * 0.16 - var(--night) * 0.52 - var(--moonless) * 0.06))
+    sepia(calc(var(--gold) * 0.4)) saturate(calc(1 + var(--gold) * 0.4 + var(--night) * 0.8))
+    hue-rotate(calc(var(--night) * 56deg + var(--gold) * -18deg));
 }
 .ridge-4 {
-  filter: brightness(calc(1 - var(--night) * 0.48 - var(--moonless) * 0.08))
-    hue-rotate(calc(var(--turn) * -12deg)) saturate(calc(1 - var(--night) * 0.28));
+  filter: brightness(calc(1 - var(--turn) * 0.12 - var(--night) * 0.36 - var(--moonless) * 0.08))
+    sepia(calc(var(--gold) * 0.3)) saturate(calc(1 + var(--gold) * 0.2 + var(--night) * 0.5))
+    hue-rotate(calc(var(--night) * 56deg + var(--gold) * -10deg));
 }
 /* A dusting of snow on the boughs, in the light of the hour. */
 .dusting {
@@ -468,13 +699,13 @@
   opacity: calc(0.8 - var(--night) * 0.3 - var(--moonless) * 0.2);
 }
 .dusting-3 {
-  mask-image: url('/images/ridges/ridge-3-snow.webp');
+  mask-image: url('/images/ridges/hill-3-snow.webp');
 }
 .dusting-4 {
-  mask-image: url('/images/ridges/ridge-4-snow.webp');
+  mask-image: url('/images/ridges/hill-4-snow.webp');
 }
 .dusting-5 {
-  mask-image: url('/images/ridges/ridge-5-snow.webp');
+  mask-image: url('/images/ridges/hill-5-snow.webp');
 }
 /* The same light spilling over the far crests. */
 .spill {
@@ -492,12 +723,15 @@
   background: var(--light-spill);
   transform: translate(-50%, -50%);
 }
-/* Rain and storm darken the land too. */
+/*
+ * The land darker, flatter and grayer without the sun. The nearest ridge stands in front, because
+ * it is always the page's color.
+ */
 .gloom {
   position: absolute;
   inset: 0;
-  background: var(--gloom);
-  opacity: calc((var(--veil) * 0.36 + var(--storm) * 0.4) * (1 - var(--night) * 0.6));
+  background: var(--land-gloom);
+  opacity: calc(var(--gloom) * (1 - var(--night) * 0.8));
 }
 
 /* ---- The city in the valley, at night only ---- */
@@ -507,17 +741,130 @@
 }
 .city-glow {
   position: absolute;
-  left: 70%;
-  top: 34%;
-  width: calc(var(--scene) * 1.4);
+  left: 71%;
+  top: 36%;
+  width: calc(var(--scene) * 2.2);
   height: calc(var(--scene) * 0.42);
   background: var(--light-city);
   transform: translate(-50%, -50%);
 }
 
+/* A group, so that the night and the weather dim all its lamps as one. */
+.scene-ridges > .city {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(2px 0 0);
+}
+.city > :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/*
+ * Distant lamps flicker in the moving air. Most of the time each layer is at full strength, and
+ * its dips are short, uneven and out of step with the others. Layer 4 holds nearer lamps, which
+ * barely waver. They rest while the sun is up, when the lights are not to be seen.
+ */
+.city > .twinkle {
+  /* The band of BAND in lights.mjs. */
+  top: 30%;
+  height: 40%;
+}
+.scene[data-sun='down'] .twinkle {
+  animation: scintillate 4.3s linear infinite;
+}
+.scene[data-sun='down'] .twinkle-2 {
+  animation-duration: 5.9s;
+  animation-delay: -2.1s;
+  animation-direction: reverse;
+}
+.scene[data-sun='down'] .twinkle-3 {
+  animation-name: scintillate-again;
+  animation-duration: 5.1s;
+  animation-delay: -3.4s;
+}
+.scene[data-sun='down'] .twinkle-4 {
+  animation-name: waver;
+  animation-duration: 6.7s;
+  animation-delay: -1.3s;
+}
+/* Homes go dark and light up at once, as at a switch. See home-lights.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-lights [data-off] {
+    opacity: 0;
+  }
+}
+@keyframes scintillate {
+  0%,
+  9%,
+  18%,
+  41%,
+  47%,
+  54%,
+  76%,
+  85%,
+  100% {
+    opacity: 1;
+  }
+  13% {
+    opacity: 0.4;
+  }
+  44% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.35;
+  }
+}
+@keyframes scintillate-again {
+  0%,
+  23%,
+  30%,
+  34%,
+  61%,
+  71%,
+  91%,
+  97%,
+  100% {
+    opacity: 1;
+  }
+  27% {
+    opacity: 0.55;
+  }
+  32% {
+    opacity: 0.75;
+  }
+  65% {
+    opacity: 0.35;
+  }
+  94% {
+    opacity: 0.6;
+  }
+}
+@keyframes waver {
+  0%,
+  31%,
+  39%,
+  72%,
+  78%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.82;
+  }
+}
+
 /*
  * ---- Fog (transforms only) ----
- * Each bank drifts right while the element inside it rises and falls far more slowly. The stops
+ * Each bank drifts with the wind (see scene/clouds.ts) while the element inside it rises and falls far more slowly. The stops
  * are uneven and no two durations line up, so the movement never seems to repeat.
  */
 .fog {
@@ -525,8 +872,9 @@
   position: absolute;
   left: 0;
   width: 200%;
-  filter: brightness(calc(1 - var(--night) * 0.54 - var(--moonless) * 0.1))
-    hue-rotate(calc(var(--turn) * -26deg)) saturate(calc(1 - var(--night) * 0.4));
+  filter: brightness(calc(1 - var(--turn) * 0.16 - var(--night) * 0.38 - var(--moonless) * 0.1))
+    sepia(calc(var(--gold) * 0.6)) saturate(calc(1 + var(--gold) * 0.8 + var(--night) * 1.2))
+    hue-rotate(calc(var(--night) * 14deg - var(--gold) * 28deg));
   opacity: calc(var(--strength) * (1 - var(--night) * 0.45));
   animation: drift linear infinite;
 }
@@ -536,24 +884,24 @@
   background-size: 50% 100%;
   animation: fog-float ease-in-out infinite alternate;
 }
-.fog-warm {
+.fog-far {
   --strength: 0.9;
   top: 26%;
   height: 30%;
   animation-duration: 460s;
 }
-.fog-warm > div {
-  background-image: url('/images/ridges/fog-warm.webp');
+.fog-far > div {
+  background-image: url('/images/ridges/mist-far.webp');
   animation-duration: 170s;
 }
-.fog-sage {
+.fog-mid {
   --strength: 0.9;
   top: 36%;
   height: 36%;
   animation-duration: 360s;
 }
-.fog-sage > div {
-  background-image: url('/images/ridges/fog-sage.webp');
+.fog-mid > div {
+  background-image: url('/images/ridges/mist-mid.webp');
   animation-duration: 210s;
 }
 .fog-wisp {
@@ -562,7 +910,7 @@
   animation-duration: 320s;
 }
 .fog-wisp > div {
-  background-image: url('/images/ridges/fog-wisp.webp');
+  background-image: url('/images/ridges/mist-wisp.webp');
   animation-duration: 190s;
 }
 .fog-near {
@@ -571,7 +919,7 @@
   animation-duration: 280s;
 }
 .fog-near > div {
-  background-image: url('/images/ridges/fog-near.webp');
+  background-image: url('/images/ridges/mist-near.webp');
   animation-duration: 150s;
 }
 /* Two more banks in foggy weather, thin enough that every ridge still reads. */
@@ -582,7 +930,7 @@
   animation-duration: 300s;
 }
 .fog-thick > div {
-  background-image: url('/images/ridges/fog-warm.webp');
+  background-image: url('/images/ridges/mist-far.webp');
   animation-duration: 130s;
 }
 .fog-low {
@@ -592,7 +940,7 @@
   animation-duration: 240s;
 }
 .fog-low > div {
-  background-image: url('/images/ridges/fog-sage.webp');
+  background-image: url('/images/ridges/mist-mid.webp');
   animation-duration: 160s;
 }
 @keyframes drift {
@@ -653,10 +1001,10 @@
   opacity: var(--rain);
 }
 .rain > div {
-  transform: rotate(9deg);
+  transform: rotate(var(--slant, -4.5deg));
 }
 .rain > div > div {
-  background-image: url('/images/ridges/rain.webp');
+  background-image: url('/images/ridges/raindrops.webp');
   animation-duration: 0.62s;
 }
 /* Flakes over the valley, swaying as they fall, and smaller ones behind the hills. */
@@ -668,7 +1016,7 @@
   animation: sway 8s ease-in-out infinite alternate;
 }
 .snow > div > div {
-  background-image: url('/images/ridges/snow.webp');
+  background-image: url('/images/ridges/snowflakes.webp');
   animation-duration: 21s;
 }
 /* A shade darker than the bright sky they fall through. */
@@ -701,45 +1049,45 @@
 .fall,
 .fog-thick,
 .fog-low,
-.air-snow,
 .dusting {
   display: none;
   transition:
     opacity 2.5s ease-in-out,
     display 2.5s allow-discrete;
 }
-.scene:is(
-    [data-weather='partly-cloudy'],
-    [data-weather='cloudy'],
-    [data-weather='rain'],
-    [data-weather='storm'],
-    [data-weather='snow']
-  )
-  .cloud-lit,
+.scene[data-weather='mostly-clear'] .cloud-few,
+.scene[data-weather='partly-cloudy'] .cloud-scattered,
+.scene[data-weather='mostly-cloudy'] .cloud-broken,
 .scene:is(
     [data-weather='cloudy'],
     [data-weather='rain'],
     [data-weather='storm'],
     [data-weather='snow']
   )
-  .cloud-dark,
+  .cloud-deck,
+.scene:is([data-weather='rain'], [data-weather='storm']) .cloud-ragged,
 .scene:is([data-weather='fog'], [data-weather='rain'], [data-weather='snow'])
   :is(.fog-thick, .fog-low),
 .scene:is([data-weather='rain'], [data-weather='storm']) .rain,
-.scene[data-weather='snow'] :is(.snow, .air-snow),
+.scene[data-weather='snow'] .snow,
 .scene[data-snow-cover] .dusting {
   display: block;
-
+}
+/* The weather that came with the page is there at once; only what comes later fades in. */
+.scene[data-settled] :is(.cloud, .fog-thick, .fog-low, .rain, .snow, .dusting) {
   @starting-style {
     opacity: 0;
   }
 }
+.air-gray,
 .air-veil,
 .stars,
 .glow,
 .afterglow,
 .disc,
+.veiled,
 .mountain,
+.skyline,
 .spill,
 .gloom,
 .city,
@@ -749,21 +1097,13 @@
 
 /*
  * ---- Time and weather, beside the sun or moon ----
- * --floor is the lowest its underside may go: above the crests in the morning, above the summit
- * once the path nears the mountain. It never reaches the links or leaves the screen.
+ * --floor is the lowest its underside may go: just above the crests and the summits. It never
+ * reaches the links or leaves the screen.
  */
 .sky-label {
   --gap: calc(var(--disc) * 0.5 + 12px);
-  --ridge-line: calc(var(--scene) * 0.775 + 4px);
-  --floor: max(var(--ridge-line), calc(var(--summit) + 5px));
+  --floor: calc(var(--summit) + 5px);
   --label-left: min(var(--label-at) + var(--gap), 50vw - 16px - 100%);
-  /* Brown against a copper sky, charcoal at night. */
-  --shade: color-mix(in oklab, #1c1714 calc(var(--night) * 100%), #3a221a);
-  /* A clear night needs almost none; bright clouds in a twilight need the most. */
-  --shade-strength: calc(
-    0.12 + (1 - var(--night)) * 0.4 + var(--dawn) * 0.45 + var(--pale) *
-      (0.2 + (1 - var(--night)) * 0.3) + var(--mist) * (1 - var(--night)) * 0.35
-  );
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -774,7 +1114,7 @@
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   text-wrap: balance;
-  color: var(--color-cream);
+  color: var(--lettering);
   pointer-events: none;
   transform: translate(
     var(--label-left),
@@ -795,6 +1135,9 @@
   font-size: 1.125rem;
   font-weight: 700;
 }
+.sky-label .moon-phase {
+  display: block;
+}
 .sky-label > span:not(.sr-only) {
   transition: opacity 0.6s ease-out;
 
@@ -806,24 +1149,13 @@
   --label-left: max(var(--label-at) - var(--gap) - 100%, 16px - 50vw);
   text-align: right;
 }
-@media (min-width: 768px) {
-  .scene[data-label^='rising'] .sky-label {
-    --near: clamp(0, (0.252 - var(--label-across)) * 12, 1);
-    --floor: max(var(--ridge-line), calc(var(--summit) + 5px - (1 - var(--near)) * 100px));
-  }
-}
-@media (min-width: 1280px) {
-  .scene[data-label^='rising'] .sky-label {
-    --near: clamp(0, (0.12 - var(--label-across)) * 12, 1);
-  }
-}
-/* Room to the left of the mountain: go down there with the disc, moving above it near the edge. */
+/* Room to the left of the mountains: go down there with the disc, moving above it near the edge. */
 @media (min-width: 1280px) {
   .scene[data-label^='setting'] .sky-label {
     --above: clamp(0, (-0.252 - var(--label-across)) * 17, 1);
     --label-left: max(var(--label-at) - var(--gap) - 100%, 16px - 50vw);
     --floor: max(
-      var(--ridge-line),
+      var(--summit) + 5px,
       var(--label-y) + var(--disc) * 0.5 + 6px - (1 - var(--above)) * 60px
     );
     text-align: right;
@@ -835,34 +1167,133 @@
   --floor: calc(var(--scene) * 0.79);
   text-align: center;
 }
-.scene[data-ink='dark'] .sky-label {
-  --shade: #fff0cd;
-  --shade-strength: calc(0.62 + var(--turn) * 0.3);
-  color: var(--color-ink);
-}
-.scene[data-weather='storm'] .sky-label {
-  --shade-strength: 0.55;
-}
-/* The sky behind the words, a little deeper or paler. Wide and soft, so that it has no shape. */
-.sky-label::before {
-  content: '';
+/*
+ * ---- Names, just under the feet of the mountains and on the land ----
+ * On a phone the mountains are partly off the screen, but never their names.
+ */
+.place-name {
   position: absolute;
-  z-index: -1;
-  inset: -44px min(-80px, -65%);
-  background: var(--shade);
-  mask-image: radial-gradient(
-    closest-side,
-    #000 20%,
-    rgb(0 0 0 / 88%) 36%,
-    rgb(0 0 0 / 64%) 52%,
-    rgb(0 0 0 / 34%) 68%,
-    rgb(0 0 0 / 10%) 84%,
-    transparent
+  left: 0;
+  bottom: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--lettering);
+  pointer-events: none;
+  transform: translate(
+    clamp(12px, 50vw + var(--x) - 50%, 100vw - 12px - 100%),
+    calc(100% + 1px - var(--foot))
   );
-  opacity: var(--shade-strength);
+}
+/* Beside the name of Mount St. Helens, which would cover it. */
+.place-name.mt-rainier {
+  transform: translate(
+    calc(50vw + var(--st-helens-x) - 63px - 100%),
+    calc(100% + 1px - var(--foot))
+  );
+}
+/* Out of view to the right, so it stands at that edge, just above the crest. */
+.mt-hood {
+  transform: translate(calc(100vw - 12px - 100%), calc(var(--scene) * -0.73));
+}
+.mt-hood svg {
+  display: inline-block;
+  width: 1.6em;
+  height: 0.8em;
+  margin-left: 0.35em;
+  vertical-align: -0.06em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* In the drawing of the ridges, by parts of its width and height. */
+.landmark {
+  left: 50%;
+  transform: translate(
+      max((var(--at-x) - var(--ridges-shift)) * var(--scene) * 4 - 50%, 12px - 50vw),
+      calc(var(--at-y) * var(--scene) * -1)
+    )
+    rotate(var(--tilt, 0deg));
+}
+.forest-park {
+  --at-x: 0.2;
+  --at-y: 0.545;
+}
+.vancouver {
+  --at-x: 0.576;
+  --at-y: 0.65;
+}
+/* On the water, which is hardly higher than these letters and rises a little to the right. */
+.willamette {
+  --at-x: 0.8645;
+  --at-y: 0.4345;
+  margin-bottom: -0.35em;
+  --tilt: -1.3deg;
+}
+/* The two farthest and smallest: as small as text stays readable. */
+.vancouver,
+.willamette {
+  font-size: 0.625rem;
+}
+.fremont-bridge {
+  --at-x: 0.888;
+  --at-y: 0.556;
+}
+/*
+ * The tip of its arrow is over the nearest roofs in the gap, on this side of the river, and the sign
+ * never leaves the screen.
+ */
+.portland-sign {
+  --tip-x: 0.838;
+  --tip-y: 0.4255;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  pointer-events: none;
+  transform: translate(
+    min(
+      (var(--tip-x) - var(--ridges-shift)) * var(--scene) * 4 - var(--sign-tip-x) * 100%,
+      50vw - 100% - 8px
+    ),
+    calc((1 - var(--sign-tip-y)) * 100% - var(--tip-y) * var(--scene))
+  );
+}
+/* Less of the drawing fits: only the nearer end of Forest Park, and none of the smaller names. */
+@media (max-width: 1279px) {
+  .landmark-more {
+    display: none;
+  }
+}
+/* No room beside Mount St. Helens, so one line below its name. */
+@media (max-width: 920px) {
+  .place-name.mt-rainier {
+    transform: translate(
+      max(12px, 50vw + var(--x) - 50%),
+      calc(200% + 8px - var(--st-helens-foot))
+    );
+  }
+}
+@media (max-width: 860px) {
+  /* Mount Adams takes that place here, so one line below its name. */
+  .mt-hood {
+    transform: translate(calc(100vw - 12px - 100%), calc(200% + 8px - var(--mt-adams-foot)));
+  }
+  .forest-park {
+    --at-x: 0.635;
+    --at-y: 0.475;
+  }
+  .portland-sign {
+    --tip-x: 0.835;
+    --tip-y: 0.403;
+  }
 }
 
-.scene[data-paused='true'] :is(.cloud, .fog, .fog > div, .snow > div, .fall > div > div) {
+.scene[data-paused='true']
+  :is(.cloud-copy, .fog, .fog > div, .snow > div, .fall > div > div, .twinkle) {
   animation-play-state: paused;
 }
 
@@ -883,16 +1314,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud,
+  .cloud-copy,
   .fog,
   .fog > div,
   .snow > div,
   .fall > div > div {
     animation: none;
   }
-  .cloud,
+  .cloud-copy,
   .fog {
     transform: translateX(-22%);
+  }
+  .scene .twinkle.twinkle {
+    animation: none;
   }
   .scene-pause {
     display: none;

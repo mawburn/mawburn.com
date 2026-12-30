@@ -9,7 +9,7 @@ A personal portfolio site with blog built using modern web technologies.
 
 - **React Router v7** (renamed from Remix) - Full-stack React framework
 - **TailwindCSS v4** - Utility-first CSS framework
-- **Charcoal and amber design** - a drawn forest at dawn and a small warm palette, self-hosted National Park typeface (JetBrains Mono for code)
+- **Charcoal and amber design** - a drawn view of the real hills in natural colors, a small warm palette for everything else, self-hosted National Park typeface (JetBrains Mono for code)
 - **TypeScript** - Type-safe JavaScript
 - **Vitest** - Fast unit testing framework
 - **Cloudflare Workers** - Edge deployment platform
@@ -45,7 +45,7 @@ pnpm validate-posts                                      # frontmatter, filename
 
 Frontmatter: `title`, `date` (`'YYYY-MM-DD HH:mm'`, must match the filename), `excerpt` (becomes the meta description, 50–160 chars ideal), `category` (exactly one id from `content/blog/categories.json`; drives the filter buttons on `/blog`), `tags`, optional `image` and `updated`. Other commands:
 
-- `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-sunrise.webp`.
+- `pnpm og-image [slug]` generates branded `{slug}.webp` (1200x630) plus `-twitter` and `-small` variants for posts without an image. `--force` regenerates all, `--default` rebuilds `og-two-mountains.webp`.
 - `node scripts/favicon.mjs` redraws the site icon (`favicon.svg` and `favicon.ico`).
 - Posts are bundled at build time, so publishing means committing and deploying (`pnpm deploy`).
 
@@ -57,18 +57,22 @@ Design tokens live in the `@theme` block of `app/app.css`; Tailwind's default co
 
 The site is dark. Only blog routes (`BlogShell`) offer a light theme, in the palette's cream and ink. The toggle sets or removes `dark` on the blog wrapper, and one rule in `app/app.css` then gives the color tokens their light values, so components need no `dark:` classes and other pages never read `localStorage.theme`. Blog post text is styled in `app/markdown.css`.
 
-The picture on the home page is `ForestScene` with `app/scene.css`: a view over five drawn ridges to Mount St. Helens, seen from Portland's west hills, at Portland's current time and in its current weather. The sun rises on the right and sets on the left, further out in winter and higher in summer. The moon has its real position, phase and tilt, and lights the night accordingly. The time stays beside the sun by day and the moon by night. The city lights come on after dark. A light dusting of snow stays on the trees for as long as `/weather.json` reports `snowCover`, also under a clear sky.
+The picture on the home page is `ForestScene` with `app/scene.css`: a view north-east over five drawn ridges to Mount St. Helens and, 22 degrees to its right, Mount Adams, with the top of Mount Rainier over the left shoulder of Mount St. Helens, seen from Portland's west hills. Their outlines, the skylines of the hills in between and the city follow elevation data and the map, on the one scale in `scripts/ridges/view.mjs`; only the trees are invented. It is shown at Portland's current time and in its current weather. The sun rises on the right and sets on the left, further out in winter and higher in summer. The moon has its real position, phase and tilt, and lights the night accordingly. The time stays beside the sun by day and the moon by night. The phase is named under the time at night. Its colors are natural: blue with distance, evergreen closer by, gray in bad weather, and darkening towards the viewer down to the page's own charcoal. The city lights come on after dark: North and Northeast Portland and Vancouver, placed from the map in `lights.mjs`, in the white, amber, red, green and blue of real lamps. The farther ones twinkle a little, and now and then someone turns the lights of a home on or off. Gusts of wind cross the nearer trees from time to time. The clouds differ from visit to visit: the browser picks from three drawings of each kind. The more of the sky they cover, the darker the land gets. By day the same gap shows roofs, the Willamette and the Fremont Bridge, all at their real places. The city's White Stag sign, its neon and hundreds of little bulbs lit after dark, points to the city on this side of the river. Small names mark what else is in view, and an arrow at that edge where Mount Hood is. A dotted ring and a soft glow mark a sun or moon behind them, and a dotted line the mountains lost in haze. A light dusting of snow stays on the trees for as long as `/weather.json` reports `snowCover`, also under a clear sky.
 
 - `app/components/scene/sky-view.ts` turns the position of the sun (`app/utils/sky.ts`), the moon (`app/utils/moon.ts`) and the weather into a few CSS custom properties and data attributes. `scene.css` does all the drawing and moving from there.
-- The HTML is cached for a day, so it contains no time or weather. A small inline script, made from the source of those same functions, sets the sky before the first paint. They must therefore stay self-contained: no imports, no outside constants, no inner functions.
-- The browser fetches `/weather.json` after loading and every 15 minutes while the tab is visible. Without an answer the sky is clear and only the time is shown.
-- The dusting is drawn on the same trees as the ridges, as `ridge-*-snow.webp`: masks that `scene.css` fills with the color of the hour. They load only when there is snow.
+- The page's loader puts the weather in the HTML, which is therefore cached for only half an hour, and does not wait more than 1.5 seconds for it. The HTML contains no time: a small inline script, made from the source of those same functions, sets the sky before the first paint. They must therefore stay self-contained: no imports, no outside constants, no inner functions.
+- The browser fetches `/weather.json` after loading and every 15 minutes while the tab is visible, and keeps the last weather when that fails. Without any weather the sky is clear and only the time is shown.
+- The same answer carries the National Weather Service's forecast for downtown Portland and the measured air quality from AirNow. `PortlandWeather`, at the bottom of the home page, puts the current weather, the wind, the air quality and that forecast in words, and is left out when neither is available.
+- `app/components/scene/home-lights.ts` switches the lamps of some homes, which are in `home-lamps.ts` instead of the drawn lights. Each has its own random times, and more are dark late at night.
+- The dusting is drawn on the same trees as the ridges, as `hill-*-snow.webp`: masks that `scene.css` fills with the color of the hour. They load only when there is snow.
+- `app/components/scene/clouds.ts` moves clouds, fog and rain with the measured wind: to the right when it blows from the north-west, to the left from the south-east. Clouds also shrink towards the horizon when it blows from behind the viewer, the south-west, and come closer when it blows from the north-east. It changes the playback rate of their CSS animations, because a new duration would make them jump.
+- `scene.css` and `app/components/scene/skylines.ts`, the dotted lines, take numbers from the drawings through `scripts/ridges`.
 - Clouds, fog, rain and snow loop with CSS transforms, pause off-screen or on request, and stand still for `prefers-reduced-motion`.
 
 The nearest ridge is exactly the page's background color. The treeline in the footer is the next ridge closer.
 
 ```bash
-node scripts/ridges/index.mjs   # redraws public/images/ridges/ and app/scene-light.css, prints the color tokens
+node scripts/ridges/index.mjs   # redraws public/images/ridges/, app/scene-light.css and generated code in app/components/scene/, prints the color tokens
 node scripts/portrait.mjs       # cuts the backdrop out of the portrait
 ```
 
@@ -87,5 +91,5 @@ app/
 └── __tests__/          # test suite
 scripts/                # new-post, validate-posts, og-image, portrait, ridges/ (plain Node ESM)
 content/blog/           # Markdown posts with frontmatter
-public/images/          # Post images, og-sunrise.webp, portrait, ridges/ (WebP)
+public/images/          # Post images, og-two-mountains.webp, portrait, ridges/ (WebP)
 ```

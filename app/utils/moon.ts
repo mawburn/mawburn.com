@@ -190,3 +190,13 @@ export function moonAt(date: Date): MoonState {
     brightLimbAngle,
   }
 }
+
+/** The phase in words. */
+export function describeMoon({ phase, illumination }: MoonState) {
+  if (illumination < 0.02) return 'New moon'
+  if (illumination > 0.975) return 'Full moon'
+  if (phase > 0.22 && phase < 0.28) return 'First quarter moon'
+  if (phase > 0.72 && phase < 0.78) return 'Last quarter moon'
+  const shape = phase < 0.25 || phase > 0.75 ? 'crescent' : 'gibbous'
+  return `${phase < 0.5 ? 'Waxing' : 'Waning'} ${shape} moon`
+}

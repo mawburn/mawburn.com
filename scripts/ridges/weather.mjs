@@ -1,43 +1,6 @@
-/** Clouds, rain and snow as raw RGBA pixels. Each tile continues itself without a seam. */
-import { clamp, createRandom, lerp, planeNoise } from './noise.mjs'
-import { CLOUDS, RAIN, rgb, SNOW } from './palette.mjs'
-
-const smoothstep = (a, b, x) => {
-  const t = clamp((x - a) / (b - a))
-  return t * t * (3 - 2 * t)
-}
-
-/** Long flat bands. The underside of each one catches the low light. */
-function clouds({ colors, offset, cover, rows, width = 800, height = 200 }) {
-  const cells = 6
-  const noise = planeNoise(5)
-  const density = new Float32Array(width * height)
-  for (let py = 0; py < height; py++) {
-    const edges = smoothstep(0, 0.3, py / height) * (1 - smoothstep(0.68, 1, py / height))
-    for (let px = 0; px < width; px++) {
-      const x = (px / width) * cells
-      const y = (py / height) * rows + offset
-      const warpX = (noise(x * 2, y * 0.7, cells * 2, 4) - 0.5) * 1.5
-      const warpY = (noise(x * 2 + 4, y * 0.7 + 9, cells * 2, 4) - 0.5) * 1.4
-      density[py * width + px] =
-        smoothstep(cover, cover + 0.24, noise(x + warpX, y + warpY, cells, 6)) * edges
-    }
-  }
-
-  const [top, edge] = colors.map(rgb)
-  const reach = Math.round(height * 0.07)
-  const data = Buffer.alloc(width * height * 4)
-  for (let py = 0; py < height; py++) {
-    for (let px = 0; px < width; px++) {
-      const here = density[py * width + px]
-      const below = density[Math.min(height - 1, py + reach) * width + px]
-      const light = clamp((here - below) * 2.2 + (py / height - 0.45) * 0.5)
-      const color = top.map((v, i) => Math.round(lerp(v, edge[i], light)))
-      data.set([...color, Math.round(here * 255)], (py * width + px) * 4)
-    }
-  }
-  return { data, width, height }
-}
+/** Rain and snow as raw RGBA pixels. Each tile continues itself without a seam. */
+import { clamp, createRandom, lerp } from './noise.mjs'
+import { RAIN, rgb, SNOW } from './palette.mjs'
 
 const TILE = 384
 
@@ -88,8 +51,6 @@ function snow() {
 }
 
 export const drawWeather = () => ({
-  'cloud-lit': clouds({ colors: CLOUDS.lit, offset: 0, cover: 0.49, rows: 4.2 }),
-  'cloud-dark': clouds({ colors: CLOUDS.dark, offset: 31, cover: 0.44, rows: 3.2 }),
-  rain: rain(),
-  snow: snow(),
+  raindrops: rain(),
+  snowflakes: snow(),
 })

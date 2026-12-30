@@ -2,8 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { headers, loader } from '~/routes/home'
 import { fetchContributions } from '~/utils/github-contributions'
+import { fetchWeatherReport, NO_REPORT, type WeatherReport } from '~/utils/weather-report'
 
 vi.mock('~/utils/github-contributions', () => ({ fetchContributions: vi.fn() }))
+vi.mock('~/utils/weather-report', async importOriginal => ({
+  ...(await importOriginal<object>()),
+  fetchWeatherReport: vi.fn(),
+}))
 vi.mock('~/utils/blog-config', () => ({
   getAllPostsMetadataWithUpdated: vi.fn(async () =>
     ['one', 'two', 'three', 'four'].map(slug => ({
@@ -18,6 +23,20 @@ vi.mock('~/utils/blog-config', () => ({
 
 const contributions = { total: 3, firstDate: '2025-12-21', levels: '012' }
 
+const report: WeatherReport = {
+  weather: {
+    condition: 'rain',
+    label: 'Light rain',
+    temperatureF: 48,
+    windMph: 14,
+    gustMph: null,
+    windFrom: 170,
+    snowCover: false,
+  },
+  forecast: { today: [], week: [] },
+  airQuality: 23,
+}
+
 const cacheControl = (init: { headers?: ConstructorParameters<typeof Headers>[0] } | null) =>
   headers({
     parentHeaders: new Headers(),
@@ -25,16 +44,19 @@ const cacheControl = (init: { headers?: ConstructorParameters<typeof Headers>[0]
   } as Parameters<typeof headers>[0]).get('CDN-Cache-Control')
 
 describe('home loader', () => {
-  beforeEach(() => vi.mocked(fetchContributions).mockReset())
+  beforeEach(() => {
+    vi.mocked(fetchContributions).mockReset().mockResolvedValue(contributions)
+    vi.mocked(fetchWeatherReport).mockReset().mockResolvedValue(report)
+  })
 
-  it('returns the three latest posts and the contributions, cached for a day', async () => {
-    vi.mocked(fetchContributions).mockResolvedValue(contributions)
+  it('returns the latest posts, contributions and weather, cached for half an hour', async () => {
     const result = await loader()
 
     expect(result.data.recentPosts.map(post => post.slug)).toEqual(['one', 'two', 'three'])
     expect(result.data.recentPosts[0].excerpt).toBe('Nearly 5.5 years at Shopify.')
     expect(result.data.contributions).toEqual(contributions)
-    expect(cacheControl(result.init)).toBe('max-age=86400')
+    expect(result.data.report).toEqual(report)
+    expect(cacheControl(result.init)).toBe('max-age=1800')
   })
 
   it('still renders without GitHub, and only caches that page briefly', async () => {
@@ -42,6 +64,17 @@ describe('home loader', () => {
     const result = await loader()
 
     expect(result.data.contributions).toBeNull()
+    expect(cacheControl(result.init)).toBe('max-age=300')
+  })
+  it('does not wait long for the weather, and only caches that page briefly', async () => {
+    vi.useFakeTimers()
+    vi.mocked(fetchWeatherReport).mockReturnValue(new Promise(() => {}))
+    const answer = loader()
+    await vi.advanceTimersByTimeAsync(1500)
+    const result = await answer
+    vi.useRealTimers()
+
+    expect(result.data.report).toEqual(NO_REPORT)
     expect(cacheControl(result.init)).toBe('max-age=300')
   })
 })

@@ -8,6 +8,7 @@ import { moonAt } from '~/utils/moon'
 import { skyAt } from '~/utils/sky'
 import type { WeatherCondition } from '~/utils/weather'
 
+import { pickClouds } from '../clouds'
 import { paintSky, skyScript, skyView } from '../sky-view'
 
 const HOUR = 3_600_000
@@ -155,16 +156,16 @@ describe('skyScript', () => {
 
   /** The script of a build that minified the functions before their source is read. */
   async function scriptWith(minifier: (source: string) => Promise<string | undefined>) {
-    const [paint, view, sky, moon] = await Promise.all(
-      [paintSky, skyView, skyAt, moonAt].map(async fn =>
+    const [pick, paint, view, sky, moon] = await Promise.all(
+      [pickClouds, paintSky, skyView, skyAt, moonAt].map(async fn =>
         String(new Function(`${await minifier(`globalThis.built = ${fn}`)};return built`)())
       )
     )
-    return `{const now=new Date();(${paint})(document.currentScript.parentElement,(${view})((${sky})(now),(${moon})(now),null))}`
+    return `{const now=new Date(),scene=document.currentScript.parentElement;(${pick})(scene);(${paint})(scene,(${view})((${sky})(now),(${moon})(now),"storm"))}`
   }
 
   it.each([
-    ['as it is', async () => skyScript],
+    ['as it is', async () => skyScript('storm')],
     ['minified by terser', () => scriptWith(async code => (await minify(code)).code)],
     [
       'minified by esbuild with kept names, as wrangler does',
@@ -178,8 +179,18 @@ describe('skyScript', () => {
     const source = await load()
 
     for (const time of moments.filter((_, i) => i % 12 === 0)) {
-      const { vars, data } = viewAt(time)
+      const { vars, data } = viewAt(time, 'storm')
       expect(runInPage(source, time)).toEqual({
+        ...Object.fromEntries(
+          ['few', 'scattered', 'broken', 'deck', 'ragged'].map(kind => [
+            `--clouds-${kind}`,
+            expect.stringMatching(
+              new RegExp(`^url\\(/images/ridges/clouds-${kind}-[1-3]\\.webp\\)$`)
+            ),
+          ])
+        ),
+        '--from': expect.stringMatching(/^[01]\.\d{3}$/),
+        '--mirror': expect.stringMatching(/^-?1$/),
         ...Object.fromEntries(Object.entries(vars).map(([k, v]) => [`--${k}`, v.toFixed(4)])),
         ...Object.fromEntries(Object.entries(data).map(([k, v]) => [`data-${k}`, v])),
       })
@@ -187,6 +198,6 @@ describe('skyScript', () => {
   })
 
   it('cannot end its own script element', () => {
-    expect(skyScript).not.toMatch(/<\/script|<!--/i)
+    expect(skyScript('partly-cloudy')).not.toMatch(/<\/script|<!--/i)
   })
 })

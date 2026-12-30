@@ -1,8 +1,9 @@
 /**
- * The site's palette, "charcoal and amber", as [lightness, chroma, hue] in OKLCH.
+ * The site's palette, "charcoal and amber", and the natural colors of its picture, as [lightness,
+ * chroma, hue] in OKLCH.
  *
- * A neutral warm charcoal night, burning off from below. Dark tones lean rose (hue 30-40) and
- * light tones lean gold (hue 75-90), so the way between them is smoke and copper, never gray.
+ * The page is a neutral warm charcoal with amber links. The picture has the colors of the real view
+ * and darkens towards the viewer, down to that same charcoal.
  */
 export const COLORS = {
   ground: [0.192, 0.007, 52], // the near ridge, and every page's background
@@ -15,159 +16,233 @@ export const COLORS = {
   ember: [0.54, 0.125, 55], // warm backdrop of the portrait
 }
 
-/** Per ridge: the color of its crest, of its lowest trees, and of the lit mist at its foot. */
+/**
+ * Per ridge: the color of its crest, of its lowest trees, and of the lit mist at its foot. By full
+ * daylight: blue with distance, evergreen closer by, almost black at the viewer's feet. scene.css
+ * warms them while the sun is low.
+ */
 export const RIDGES = {
-  farthest: { top: [0.81, 0.108, 72], deep: [0.81, 0.108, 72], mist: [0.92, 0.08, 87] },
-  far: { top: [0.685, 0.092, 56], deep: [0.63, 0.08, 50], mist: [0.87, 0.092, 80] },
-  middle: { top: [0.485, 0.043, 50], deep: [0.41, 0.034, 64], mist: [0.79, 0.092, 72] },
-  near: { top: [0.3, 0.017, 44], deep: [0.243, 0.01, 50], mist: [0.57, 0.058, 58] },
+  farthest: { top: [0.7, 0.05, 243], deep: [0.7, 0.05, 243], mist: [0.86, 0.03, 236] },
+  far: { top: [0.53, 0.05, 200], deep: [0.47, 0.05, 180], mist: [0.8, 0.03, 222] },
+  middle: { top: [0.4, 0.045, 162], deep: [0.34, 0.04, 158], mist: [0.66, 0.032, 200] },
+  near: { top: [0.28, 0.024, 160], deep: [0.23, 0.016, 155], mist: [0.46, 0.026, 185] },
 }
 
 export const FOG = {
-  warm: [0.955, 0.058, 90],
-  sage: [0.905, 0.072, 82],
-  near: [0.76, 0.07, 68],
-  wisp: [0.88, 0.076, 78],
+  far: [0.965, 0.012, 232],
+  mid: [0.91, 0.017, 228],
+  near: [0.76, 0.02, 220],
+  wisp: [0.89, 0.017, 226],
 }
 
 /**
- * The sky at other hours, as [height above the foot of the ridge, color]. One unit is the height of
- * the drawing. All of them end in the same charcoal, so the words keep the same backdrop all day.
+ * The sky at each hour, as [height above the foot of the ridge, color]. One unit is the height of
+ * the drawing. All of them end in the same dark blue, so the words keep the same backdrop all day.
+ *
+ * Sunrise and sunset go from gold to blue by way of rose, with hues below zero, because the short
+ * way round would be green.
  */
-const TOP = [
-  [1.5, [0.232, 0.013, 42]],
-  [1.78, [0.205, 0.008, 50]],
+const top = hue => [
+  [1.5, [0.232, 0.022, hue]],
+  [1.78, [0.203, 0.01, hue]],
 ]
 export const SKIES = {
   gold: [
-    [0.6, [0.945, 0.068, 90]],
-    [0.7, [0.915, 0.092, 86]],
-    [0.765, [0.865, 0.118, 79]],
-    [0.83, [0.78, 0.128, 68]],
-    [0.895, [0.67, 0.115, 55]],
-    [0.965, [0.555, 0.088, 43]],
-    [1.04, [0.45, 0.062, 34]],
-    [1.14, [0.365, 0.042, 29]],
-    [1.3, [0.29, 0.026, 32]],
-    [1.5, [0.238, 0.014, 40]],
-    [1.78, [0.205, 0.008, 50]],
+    [0.6, [0.94, 0.066, 84]],
+    [0.7, [0.912, 0.088, 78]],
+    [0.765, [0.866, 0.1, 69]],
+    [0.83, [0.79, 0.095, 56]],
+    [0.895, [0.7, 0.08, 36]],
+    [0.965, [0.6, 0.066, 6]],
+    [1.04, [0.5, 0.06, -34]],
+    [1.14, [0.405, 0.054, -70]],
+    [1.3, [0.31, 0.038, -92]],
+    ...top(-98),
   ],
   day: [
-    [0.6, [0.962, 0.06, 94]],
-    [0.72, [0.945, 0.082, 92]],
-    [0.82, [0.908, 0.104, 87]],
-    [0.92, [0.862, 0.118, 80]],
-    [1.01, [0.795, 0.12, 70]],
-    [1.08, [0.665, 0.105, 56]],
-    [1.16, [0.5, 0.07, 40]],
-    [1.26, [0.375, 0.042, 32]],
-    [1.38, [0.285, 0.023, 32]],
-    ...TOP,
+    [0.6, [0.95, 0.02, 222]],
+    [0.72, [0.87, 0.058, 232]],
+    [0.82, [0.83, 0.076, 237]],
+    [0.92, [0.78, 0.09, 241]],
+    [1.01, [0.74, 0.096, 245]],
+    [1.08, [0.625, 0.098, 250]],
+    [1.16, [0.49, 0.082, 255]],
+    [1.26, [0.372, 0.056, 259]],
+    [1.38, [0.286, 0.036, 261]],
+    ...top(262),
   ],
   dawn: [
-    [0.6, [0.94, 0.058, 72]],
-    [0.7, [0.89, 0.08, 58]],
-    [0.8, [0.792, 0.1, 40]],
-    [0.9, [0.668, 0.1, 24]],
-    [1, [0.535, 0.08, 14]],
-    [1.12, [0.408, 0.05, 10]],
-    [1.28, [0.3, 0.026, 18]],
-    ...TOP,
+    [0.6, [0.93, 0.056, 68]],
+    [0.7, [0.88, 0.084, 50]],
+    [0.8, [0.79, 0.096, 30]],
+    [0.9, [0.67, 0.092, 6]],
+    [1, [0.545, 0.084, -24]],
+    [1.12, [0.42, 0.068, -58]],
+    [1.28, [0.308, 0.044, -84]],
+    ...top(-98),
   ],
-  // Snowfall by day: a muted cream.
-  snow: [
-    [0.6, [0.93, 0.034, 88]],
-    [0.75, [0.905, 0.042, 84]],
-    [0.88, [0.85, 0.05, 78]],
-    [0.98, [0.755, 0.052, 66]],
-    [1.07, [0.62, 0.046, 54]],
-    [1.17, [0.475, 0.035, 42]],
-    [1.27, [0.365, 0.024, 36]],
-    [1.39, [0.282, 0.015, 36]],
-    ...TOP,
+  // Rain, snow and fog by day: a pale, cold gray.
+  gray: [
+    [0.6, [0.92, 0.008, 240]],
+    [0.75, [0.855, 0.014, 242]],
+    [0.88, [0.81, 0.017, 246]],
+    [0.98, [0.755, 0.018, 250]],
+    [1.07, [0.62, 0.021, 254]],
+    [1.17, [0.475, 0.022, 257]],
+    [1.27, [0.365, 0.021, 259]],
+    [1.39, [0.282, 0.019, 261]],
+    ...top(262),
   ],
-  // Between gold and charcoal, for both twilights. Without it the gold would fade through olive.
+  // The blue hour, for both twilights: what is left of the sun lies along the hills.
   copper: [
-    [0.6, [0.8, 0.105, 58]],
-    [0.7, [0.7, 0.112, 48]],
-    [0.8, [0.575, 0.1, 40]],
-    [0.92, [0.44, 0.07, 32]],
-    [1.06, [0.342, 0.042, 26]],
-    [1.24, [0.275, 0.022, 30]],
-    ...TOP,
+    [0.6, [0.78, 0.105, 62]],
+    [0.7, [0.68, 0.108, 48]],
+    [0.8, [0.56, 0.09, 20]],
+    [0.92, [0.435, 0.08, -38]],
+    [1.06, [0.342, 0.066, -80]],
+    [1.24, [0.275, 0.042, -94]],
+    ...top(-98),
   ],
-  // Charcoal only. The warmth of a night comes from the city and, for a while, from the dusk.
+  // Moonlight leaves the sky a deep blue. The warmth of a night comes from the city.
   night: [
-    [0.6, [0.36, 0.022, 48]],
-    [0.72, [0.335, 0.019, 45]],
-    [0.85, [0.292, 0.015, 42]],
-    [1, [0.256, 0.012, 42]],
-    [1.2, [0.23, 0.01, 44]],
-    ...TOP,
+    [0.6, [0.37, 0.046, 258]],
+    [0.72, [0.342, 0.048, 260]],
+    [0.85, [0.298, 0.045, 262]],
+    [1, [0.26, 0.036, 263]],
+    [1.2, [0.232, 0.026, 263]],
+    ...top(262),
   ],
   // The same night without a moon.
   moonless: [
-    [0.6, [0.285, 0.018, 50]],
-    [0.72, [0.258, 0.015, 47]],
-    [0.85, [0.228, 0.011, 44]],
-    [1, [0.21, 0.009, 44]],
-    [1.2, [0.203, 0.008, 46]],
-    [1.78, [0.198, 0.008, 50]],
+    [0.6, [0.285, 0.03, 262]],
+    [0.72, [0.258, 0.029, 263]],
+    [0.85, [0.23, 0.025, 264]],
+    [1, [0.212, 0.019, 264]],
+    [1.2, [0.204, 0.014, 263]],
+    [1.78, [0.198, 0.01, 262]],
   ],
 }
 
 /** Round lights, as [color, strength in the middle]. */
 export const LIGHTS = {
-  sun: [[0.935, 0.1, 85], 0.72],
-  core: [[0.98, 0.05, 94], 0.7],
-  spill: [[0.93, 0.085, 84], 0.34],
-  halo: [[0.9, 0.135, 74], 0.95],
-  moon: [[0.9, 0.04, 80], 0.34],
-  dusk: [[0.66, 0.125, 50], 0.8],
-  dawn: [[0.68, 0.115, 28], 0.8],
-  city: [[0.64, 0.1, 54], 0.26],
+  sun: [[0.95, 0.085, 86], 0.72],
+  core: [[0.985, 0.04, 94], 0.7],
+  spill: [[0.95, 0.06, 86], 0.32],
+  halo: [[0.94, 0.1, 82], 0.9],
+  moon: [[0.88, 0.03, 250], 0.34],
+  // The sun through clouds.
+  veiled: [[0.98, 0.04, 88], 0.72],
+  dusk: [[0.7, 0.13, 50], 0.8],
+  dawn: [[0.72, 0.115, 28], 0.8],
+  city: [[0.66, 0.075, 66], 0.26],
 }
+
+/** The dotted outlines of what bright clouds hide: halfway from their gray to the ink of the words. */
+export const DOTS = [0.5, 0.03, 250]
 
 /** The dusting of snow by day, with the sun low, and at night. */
 export const DUSTING = {
-  day: [0.955, 0.024, 86],
-  low: [0.88, 0.06, 58],
-  night: [0.58, 0.012, 60],
+  day: [0.965, 0.008, 240],
+  low: [0.89, 0.05, 52],
+  night: [0.6, 0.03, 255],
 }
 
-/** Overcast: a warm smoke over the bright part of the sky and over the ridges. */
-export const SMOKE = [0.53, 0.046, 32]
-export const GLOOM = [0.3, 0.038, 32]
+/** Overcast: a gray veil over the bright part of the sky, and over the ridges. */
+export const SMOKE = [0.58, 0.014, 250]
+export const GLOOM = [0.3, 0.02, 250]
 
 export const MOUNTAIN = {
-  snow: [0.968, 0.034, 84],
-  shade: [0.8, 0.062, 62],
-  rock: [0.665, 0.066, 52],
-  forest: [0.7, 0.078, 58],
-  haze: [0.86, 0.088, 74],
+  snow: [0.99, 0.008, 235],
+  shade: [0.71, 0.062, 255],
+  edge: [0.5, 0.075, 256],
+  // Close to the crest in front, into which it runs.
+  forest: [0.67, 0.056, 246],
+  haze: [0.76, 0.045, 242],
 }
 
-/** City lamps, mostly sodium amber, some paler, none white or blue. */
-export const LAMPS = [
-  [0.86, 0.12, 76],
-  [0.83, 0.13, 68],
-  [0.92, 0.075, 86],
+/**
+ * What shines in a city: white LED street lights, the sodium ones they have not replaced yet, warm
+ * windows, signals and tail lights, and the blue edges of the taxiways at the airport.
+ */
+export const LAMPS = {
+  white: [0.95, 0.03, 235],
+  warm: [0.9, 0.1, 82],
+  sodium: [0.78, 0.165, 60],
+  red: [0.67, 0.23, 27],
+  green: [0.84, 0.18, 163],
+  blue: [0.68, 0.18, 256],
+}
+/** All of it together, on the haze above. */
+export const LAMP_GLOW = [0.74, 0.085, 68]
+
+/** The city by full daylight, as [close by, in the far haze]. */
+export const CITY = {
+  trees: [
+    [0.64, 0.048, 188],
+    [0.785, 0.034, 226],
+  ],
+  // Yards and streets of the flats, where few trees grow.
+  yards: [
+    [0.755, 0.028, 190],
+    [0.8, 0.026, 220],
+  ],
+  roof: [
+    [0.94, 0.012, 95],
+    [0.9, 0.014, 215],
+  ],
+  // Tar, gravel and rust.
+  darkRoof: [
+    [0.8, 0.016, 220],
+    [0.83, 0.018, 228],
+  ],
+  rust: [
+    [0.79, 0.034, 50],
+    [0.83, 0.024, 45],
+  ],
+  // The walls towards the south and the west.
+  south: [
+    [0.83, 0.016, 110],
+    [0.85, 0.016, 220],
+  ],
+  west: [
+    [0.69, 0.026, 222],
+    [0.8, 0.022, 230],
+  ],
+}
+export const RIVER = [0.87, 0.028, 232]
+export const BANK = [0.6, 0.036, 200]
+export const BRIDGE = {
+  steel: [0.5, 0.036, 232],
+  deck: [0.93, 0.012, 100],
+  shade: [0.58, 0.036, 232],
+}
+/** Lamps on dark days, and the sun on windows. */
+export const LIT = [0.93, 0.11, 84]
+export const GLINT = [0.995, 0.02, 95]
+
+/** Clouds by the amount of them, as [in their own shade, in full light]. */
+const FAIR = [
+  [0.8, 0.034, 250],
+  [0.985, 0.006, 240],
 ]
-export const LAMP_GLOW = [0.72, 0.12, 62]
-
-/** Clouds, as [their upper side, the edge that catches the light]. */
 export const CLOUDS = {
-  lit: [
-    [0.66, 0.062, 40],
-    [0.95, 0.075, 82],
+  few: FAIR,
+  scattered: FAIR,
+  broken: [
+    [0.72, 0.032, 250],
+    [0.97, 0.008, 240],
   ],
-  dark: [
-    [0.37, 0.028, 35],
-    [0.66, 0.06, 55],
+  deck: [
+    [0.68, 0.024, 250],
+    [0.9, 0.014, 245],
+  ],
+  ragged: [
+    [0.55, 0.026, 252],
+    [0.72, 0.022, 250],
   ],
 }
-export const RAIN = [0.95, 0.03, 82]
-export const SNOW = [0.975, 0.02, 85]
+export const RAIN = [0.93, 0.014, 240]
+export const SNOW = [0.98, 0.005, 240]
 
 const encode = v => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
 

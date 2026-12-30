@@ -1,7 +1,7 @@
 import { ORIGIN } from './structuredData'
 
 export const SITE_URL = ORIGIN
-const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og-sunrise.webp`
+const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og-two-mountains.webp`
 
 type PageMetaInput = {
   title: string

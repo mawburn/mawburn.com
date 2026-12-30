@@ -1,0 +1,99 @@
+/*
+ * ---- Wind in the trees (transforms only) ----
+ * Each tree leans from the foot, so that the tip goes furthest: held over by the steady wind and
+ * pushed further by gusts, which reach it a little after its neighbor. scene/tree-wind.ts sets how
+ * far (positive to the right) and how fast from the weather; without it, a light breeze.
+ */
+@property --wind-lean {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0.15deg;
+}
+@property --wind-reach {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 1.2deg;
+}
+.wind,
+.sway,
+.sway-tree {
+  position: absolute;
+}
+.wind,
+.sway-tree {
+  inset: 0;
+}
+.wind {
+  transition:
+    --wind-lean 6s ease-in-out,
+    --wind-reach 6s ease-in-out;
+}
+.sway {
+  animation: tree-gust 23s ease-in-out infinite;
+  animation-delay: calc(var(--at) * 3.4s - 23s);
+}
+.wind-4 .sway-tree {
+  background-image: url('/images/ridges/hill-4-wind.webp');
+}
+.wind-5 .sway-tree {
+  background-image: url('/images/ridges/hill-5-wind.webp');
+}
+.wind-4 .dusting {
+  mask-image: url('/images/ridges/hill-4-wind-snow.webp');
+}
+.wind-5 .dusting {
+  mask-image: url('/images/ridges/hill-5-wind-snow.webp');
+}
+/* Gusts of uneven strength, so that the trees are seldom quite still; negative skew leans right. */
+@keyframes tree-gust {
+  0%,
+  47%,
+  100% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.1));
+  }
+  6% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 1));
+  }
+  11% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.2));
+  }
+  16% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.75));
+  }
+  22%,
+  72% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * -0.2));
+  }
+  28%,
+  79% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.35));
+  }
+  34%,
+  86% {
+    transform: skewX(calc(0deg - var(--wind-lean)));
+  }
+  41% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.65));
+  }
+  54% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.9));
+  }
+  59% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.25));
+  }
+  65% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.7));
+  }
+  93% {
+    transform: skewX(calc(0deg - var(--wind-lean) - var(--wind-reach) * 0.5));
+  }
+}
+
+.scene[data-paused='true'] .sway {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sway {
+    animation: none;
+  }
+}

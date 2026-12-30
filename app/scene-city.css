@@ -1,0 +1,104 @@
+/*
+ * ---- The city by day ----
+ * It gives way to the lamps of .city at the rate at which those come on, and by then the dusk has
+ * darkened it as much as the hill behind.
+ */
+.city-by-day {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--night) * var(--night));
+}
+.city-by-day img {
+  position: absolute;
+  left: 0;
+  /* The band of BAND in city.mjs. */
+  top: 35%;
+  width: 100%;
+  height: 32.5%;
+}
+/* Low sun warms it, clouds take its contrast and its color, and fog hides it. */
+.city-land {
+  opacity: calc(1 - var(--mist) * 0.6 - var(--haze) * 0.28);
+  filter: brightness(
+      calc(
+        1 - var(--turn) * 0.18 - var(--night) * 0.56 - var(--moonless) * 0.06 - var(--gloom) *
+          (1 - var(--night)) * 0.2
+      )
+    )
+    contrast(calc(1 - var(--gloom) * 0.35)) sepia(calc(var(--gold) * 0.5))
+    saturate(calc(1 + var(--gold) * 0.7 + var(--night) * 0.7 - var(--gloom) * 0.6))
+    hue-rotate(calc(var(--gold) * -26deg));
+  transition:
+    opacity 2.5s ease-in-out,
+    filter 2.5s ease-in-out;
+}
+/* Lamps for dark days, the second half only when it is very dark, and all of them at dusk. */
+.city-lit {
+  --enough: 0.1;
+  opacity: calc(
+    clamp(0, (var(--gloom) - var(--enough)) * 3.2 + var(--turn), 1) * (1 - var(--mist) * 0.5)
+  );
+  transition: opacity 2.5s ease-in-out;
+}
+.city-lit-2 {
+  --enough: 0.36;
+}
+/*
+ * Sun on windows and roofs: a slow flash here and there. Without a clear sun they are not displayed,
+ * so that nothing moves unseen.
+ */
+.city-glints {
+  display: none;
+  opacity: clamp(0, var(--clear) - var(--gloom) * 3 - var(--mist) - var(--night) * 5, 1);
+  transition:
+    opacity 2.5s ease-in-out,
+    display 2.5s allow-discrete;
+}
+.scene[data-sun='up']:is(
+    [data-weather='clear'],
+    [data-weather='mostly-clear'],
+    [data-weather='partly-cloudy'],
+    [data-weather='mostly-cloudy']
+  )
+  .city-glints {
+  display: block;
+}
+.glint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: glint 17s ease-in-out infinite;
+  }
+  .glint-2 {
+    animation-duration: 29s;
+    animation-delay: -7s;
+  }
+  .glint-3 {
+    animation-duration: 23s;
+    animation-delay: -12s;
+  }
+  .glint-4 {
+    animation-duration: 37s;
+    animation-delay: -14s;
+  }
+}
+.scene[data-paused='true'] .glint {
+  animation-play-state: paused;
+}
+@keyframes glint {
+  0%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  95% {
+    opacity: 1;
+  }
+  96.5% {
+    opacity: 0.6;
+  }
+  97.5% {
+    opacity: 0.85;
+  }
+}

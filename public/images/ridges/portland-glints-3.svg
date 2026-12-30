@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 224 2560 208" width="2560" height="208">
+<radialGradient id="glow"><stop offset="0" stop-color="#fffdf8" stop-opacity=".7"/><stop offset="1" stop-color="#fffdf8" stop-opacity="0"/></radialGradient>
+<g fill="#fffdf8"><circle cx="2101.4" cy="373.4" r="5.1" fill="url(#glow)"/><ellipse cx="2101.4" cy="373.4" rx="6" ry="0.6"/><ellipse cx="2101.4" cy="373.4" rx="0.6" ry="6"/><ellipse cx="2101.4" cy="373.4" rx="1.4" ry="1.4"/><circle cx="2129.2" cy="287.8" r="4.2" fill="url(#glow)"/><ellipse cx="2129.2" cy="287.8" rx="4.9" ry="0.5"/><ellipse cx="2129.2" cy="287.8" rx="0.5" ry="4.9"/><ellipse cx="2129.2" cy="287.8" rx="1.1" ry="1.1"/></g>
+</svg>
