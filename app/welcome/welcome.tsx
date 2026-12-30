@@ -124,10 +124,10 @@ export function Welcome({ recentPosts, sideProjects, contributions, report }: We
           </h2>
           <div className="mt-4 max-w-[38em] space-y-4 text-pretty text-[clamp(1.15rem,1.4vw,1.25rem)] leading-normal">
             <p>
-              My name is Matt. I live in Portland, Oregon, and I was writing software long before
-              anyone paid me for it. I&rsquo;m one of the lucky few who are truly passionate about
-              building things and helping people, and I&rsquo;m thankful I get to do it for a
-              living. Even in the age of AI, I enjoy using my skills to create all kinds of wild
+              My name is Matt. I&rsquo;ve been a software engineer for 15 years, and I was building
+              software long before I got paid for it. I&rsquo;m one of those lucky few who are truly
+              passionate about building software and helping people, and I&rsquo;m thankful I get to
+              do it for a living. After all this time, I still love creating all kinds of wild
               stuff.
             </p>
             <p>
