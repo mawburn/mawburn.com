@@ -18,6 +18,10 @@ const advance = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms))
 
 const scene = () => document.querySelector<HTMLElement>('.scene')!
 const time = () => document.querySelector('time')
+const clouds = () =>
+  scene()
+    .getAttribute('style')
+    ?.match(/--clouds-[^;]+/g)
 
 function setTabHidden(hidden: boolean) {
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
@@ -170,6 +174,32 @@ describe('ForestScene', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('chooses the clouds in the browser and keeps them for the whole visit', async () => {
+    expect(renderToString(<ForestScene>words</ForestScene>)).not.toContain('clouds-')
+
+    const { unmount } = render(<ForestScene>words</ForestScene>)
+    await advance()
+    const chosen = clouds()
+    expect(chosen).toEqual([
+      expect.stringMatching(/^--clouds-lit: url\(.*\/clouds-lit-[1-4]\.webp.*\)$/),
+      expect.stringMatching(/^--clouds-lit-from: [01]\.\d+$/),
+      expect.stringMatching(/^--clouds-lit-mirror: -?1$/),
+      expect.stringMatching(/^--clouds-dark: url\(.*\/clouds-dark-[1-4]\.webp.*\)$/),
+      expect.stringMatching(/^--clouds-dark-from: [01]\.\d+$/),
+      expect.stringMatching(/^--clouds-dark-mirror: -?1$/),
+    ])
+
+    const sun = scene().style.getPropertyValue('--sun-across')
+    await advance(MINUTE)
+    expect(scene().style.getPropertyValue('--sun-across')).not.toBe(sun)
+    expect(clouds()).toEqual(chosen)
+
+    // Off to another page and back.
+    unmount()
+    render(<ForestScene>words</ForestScene>)
+    expect(clouds()).toEqual(chosen)
+  })
+
   it('renders the same HTML at any hour and hydrates over the script without a warning', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     const html = renderToString(<ForestScene>words</ForestScene>)
@@ -187,7 +217,7 @@ describe('ForestScene', () => {
     expect(painted).toContain('--sun-across')
 
     const root = await act(async () => hydrateRoot(container, <ForestScene>words</ForestScene>))
-    expect(scene().getAttribute('style')).toBe(painted)
+    expect(scene().getAttribute('style')).toContain(painted)
     expect(time()).toHaveAttribute('datetime', '01:00')
     expect(errors).not.toHaveBeenCalled()
 

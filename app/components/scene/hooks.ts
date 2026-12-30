@@ -1,9 +1,11 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useState } from 'react'
 
 import type { Weather } from '~/utils/weather'
 
 const MINUTE = 60_000
 const WEATHER_INTERVAL = 15 * MINUTE
+/** How many clouds of each kind scripts/ridges/weather.mjs draws. */
+const CLOUD_DRAWINGS = 4
 
 /** The current time, changing with the minute and when the tab comes back. Null on the server. */
 export function useMinute() {
@@ -71,4 +73,29 @@ export function useWeather() {
   }, [])
 
   return weather
+}
+
+/** Kept outside the component, so that coming back from another page finds the same clouds. */
+let clouds: Record<string, string> | undefined
+
+function pickClouds() {
+  const picked: Record<string, string> = {}
+  for (const kind of ['lit', 'dark']) {
+    const drawing = 1 + Math.floor(Math.random() * CLOUD_DRAWINGS)
+    picked[`--clouds-${kind}`] = `url(/images/ridges/clouds-${kind}-${drawing}.webp)`
+    picked[`--clouds-${kind}-from`] = Math.random().toFixed(3)
+    picked[`--clouds-${kind}-mirror`] = Math.random() < 0.5 ? '1' : '-1'
+  }
+  return picked
+}
+
+/**
+ * Other clouds on every visit. The HTML is cached for a day, so the browser chooses; it does so
+ * before the weather is known, and loads only the two drawings chosen, when clouds appear.
+ */
+export function useClouds(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    clouds ??= pickClouds()
+    for (const name in clouds) ref.current?.style.setProperty(name, clouds[name])
+  }, [ref])
 }

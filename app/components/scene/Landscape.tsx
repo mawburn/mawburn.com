@@ -24,8 +24,8 @@ function Ridge({ layer }: { layer: number }) {
 function Mountain({ name }: { name: string }) {
   return (
     <div className={`mountain ${name}`}>
-      <img src={`/images/ridges/${name}-right.webp`} width={800} height={155} alt="" />
-      <img src={`/images/ridges/${name}-left.webp`} width={800} height={155} alt="" />
+      <img src={`/images/ridges/${name}-right.webp`} width={800} height={214} alt="" />
+      <img src={`/images/ridges/${name}-left.webp`} width={800} height={214} alt="" />
     </div>
   )
 }

@@ -67,7 +67,7 @@ function filters({ sepia, saturate, turn }) {
 
 /** How scene.css warms each layer while the sun is low. The nearest ridge keeps its color. */
 const LOW_SUN = {
-  mountain: { sepia: 0.5, saturate: 1.5, turn: -14 },
+  mountain: { sepia: 0.5, saturate: 1.7, turn: -24 },
   hills: [
     { sepia: 0.55, saturate: 1.7, turn: -26 },
     { sepia: 0.5, saturate: 1.6, turn: -24 },
@@ -113,7 +113,7 @@ async function drawScene() {
   const mountainWidth = Math.round(SCENE * 0.46)
   const mountains = await Promise.all(
     [
-      ['st-helens-right', -0.5, 0.706],
+      ['st-helens-right', -0.5, 0.7015],
       ['mt-adams-right', 0.5, 0.702],
     ].map(async ([name, side, foot]) => ({
       input: await layer(name, mountainWidth, LOW_SUN.mountain),

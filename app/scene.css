@@ -76,10 +76,12 @@
   --mountain-width: calc(var(--scene) * 0.46);
   --mountains-apart: 3.16;
   --mountains-middle: -2.5vw;
+  /* The drawings go on below the foot, 100 of 1360 units, to end behind the crest. */
+  --cut: calc(var(--mountain-width) * 100 / 1360);
   --mountains-reach: calc(var(--mountains-apart) * var(--mountain-width) / 2);
   --st-helens-x: calc(var(--mountains-middle) - var(--mountains-reach));
   --mt-adams-x: calc(var(--mountains-middle) + var(--mountains-reach));
-  --st-helens-foot: calc(var(--scene) * 0.706);
+  --st-helens-foot: calc(var(--scene) * 0.7015);
   --mt-adams-foot: calc(var(--scene) * 0.702);
   --summit: calc(var(--scene) * 0.8);
 
@@ -280,10 +282,9 @@
 }
 /*
  * Haze and night thin the mountains out, so they cannot hide what passes behind them. Their shapes
- * are cut out of sun and moon instead, 100 of 1360 units deeper than the pictures.
+ * are cut out of sun and moon instead.
  */
 .heavens {
-  --cut: calc(var(--mountain-width) * 100 / 1360);
   inset: 0;
   mask-image:
     url('/images/ridges/st-helens-shape.svg'), url('/images/ridges/mt-adams-shape.svg'),
@@ -400,15 +401,15 @@
 /* ---- Mount St. Helens and Mount Adams: sun and moon pass behind them, clouds in front ---- */
 .mountain {
   width: var(--mountain-width);
-  aspect-ratio: 1360 / 264;
-  transform: translate(calc(var(--x) - 50%), calc(var(--foot) * -1));
+  aspect-ratio: 1360 / 364;
+  transform: translate(calc(var(--x) - 50%), calc(var(--cut) - var(--foot)));
   filter: brightness(
-      calc(1 - var(--night) * 0.6 - var(--moonless) * 0.12 - var(--gold) * 0.06 - var(--dim) * 0.4)
+      calc(1 - var(--night) * 0.5 - var(--moonless) * 0.2 - var(--gold) * 0.06 - var(--dim) * 0.4)
     )
-    sepia(calc(var(--gold) * 0.5)) saturate(calc(1 + var(--gold) * 0.5))
-    hue-rotate(calc(var(--gold) * -14deg - var(--dawn) * 10deg));
+    sepia(calc(var(--gold) * 0.5)) saturate(calc(1 + var(--gold) * 0.7))
+    hue-rotate(calc(var(--gold) * -24deg - var(--dawn) * 6deg));
   opacity: calc(
-    1 - var(--mist) * 0.8 - var(--veil) * 0.5 - var(--dark) * 0.15 - var(--night) * 0.3
+    1 - var(--mist) * 0.7 - var(--veil) * 0.4 - var(--dark) * 0.1 - var(--night) * 0.12
   );
 }
 .st-helens {
@@ -448,13 +449,16 @@
   background-repeat: repeat-x;
   background-size: 50% 100%;
 }
+/* hooks.ts sets drawing, start and mirror once per visit. A start of 1 is one whole copy further. */
 .cloud-lit {
   bottom: calc(var(--scene) * 0.7);
   opacity: var(--pale);
   animation-duration: 520s;
 }
 .cloud-lit > div {
-  background-image: url('/images/ridges/clouds-lit.webp');
+  background-image: var(--clouds-lit);
+  background-position-x: calc(var(--clouds-lit-from) * 100%);
+  transform: scaleX(var(--clouds-lit-mirror));
 }
 .cloud-dark {
   bottom: calc(var(--scene) * 0.79);
@@ -462,7 +466,9 @@
   animation-duration: 390s;
 }
 .cloud-dark > div {
-  background-image: url('/images/ridges/clouds-dark.webp');
+  background-image: var(--clouds-dark);
+  background-position-x: calc(var(--clouds-dark-from) * 100%);
+  transform: scaleX(var(--clouds-dark-mirror));
 }
 
 /* ---- Ridges ---- */

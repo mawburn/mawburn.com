@@ -13,7 +13,7 @@ import { formatPortlandTime, portlandDateTime } from '~/utils/portland-time'
 import { skyAt } from '~/utils/sky'
 import type { Weather } from '~/utils/weather'
 
-import { useMinute, useWeather } from './scene/hooks'
+import { useClouds, useMinute, useWeather } from './scene/hooks'
 import { Landscape } from './scene/Landscape'
 import { paintSky, skyScript, skyView } from './scene/sky-view'
 
@@ -56,6 +56,7 @@ export function ForestScene({ children }: { children: ReactNode }) {
   const isServerHtml = useIsServerHtml()
   const now = useMinute()
   const weather = useWeather()
+  useClouds(ref)
   const condition = weather?.condition ?? null
 
   const heavens = useMemo(() => now && { sky: skyAt(now), moon: moonAt(now) }, [now])
