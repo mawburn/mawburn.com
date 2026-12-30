@@ -1,6 +1,6 @@
 export const resumeProfile = {
   name: 'Matt Burnett',
-  title: 'Senior / Staff Software Engineer',
+  title: 'Senior Software Engineer',
   location: 'Portland, Oregon',
   email: 'mawburn7@gmail.com',
   website: 'https://mawburn.com',
@@ -8,9 +8,7 @@ export const resumeProfile = {
   linkedinUrl: 'https://www.linkedin.com/in/burnettmatt/',
   githubUrl: 'https://github.com/mawburn',
   summary:
-    'Nearly 15 years building full-stack products and high-scale systems. Former Shopify Senior Engineer with deep TypeScript, React, and Node.js experience, plus Go, SQL, GraphQL, Java, AWS, and GCP.',
-  positioning:
-    'Senior/Staff-level software engineer with nearly 15 years of professional experience building full-stack products, high-scale systems, developer tooling, and software platforms.',
+    'Senior software engineer and technical leader with nearly 15 years building production web applications, developer platforms, and AI-powered systems. At Shopify, drove architecture for core Checkout Editor experiences and independently launched an internal AI platform used by thousands of employees. Combines hands-on engineering with technical direction, cross-team collaboration, and ownership of complex systems from concept through production.',
   focus: ['Senior/Staff IC roles', 'Full-stack', 'Architecture', 'Developer Platforms'],
   knowsAbout: [
     'TypeScript',
@@ -33,33 +31,43 @@ export const resumeProfile = {
 
 export const skills = [
   {
-    category: 'Primary technical areas',
+    category: 'Frontend',
+    items: ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Remix'],
+  },
+  {
+    category: 'Backend & APIs',
+    items: ['Node.js', 'Express', 'GraphQL', 'REST', 'Go', 'Java/Spring'],
+  },
+  {
+    category: 'AI & LLM engineering',
     items: [
-      'TypeScript',
-      'React',
-      'Node.js',
-      'JavaScript',
-      'GraphQL',
-      'REST APIs',
-      'SQL',
-      'PostgreSQL',
-      'Go',
-      'Java',
-      'AWS',
-      'GCP',
-      'Docker',
+      'Agentic workflows',
+      'LangChain',
+      'MCP',
+      'RAG',
+      'LLM integrations',
+      'tool/function calling',
     ],
   },
   {
-    category: 'Engineering strengths',
+    category: 'AI-assisted development',
+    items: ['Claude Code', 'OpenAI Codex', 'Cursor', 'Pi (pi.dev)'],
+  },
+  {
+    category: 'Data & messaging',
     items: [
-      'Software Architecture',
-      'System Design',
-      'Developer Experience',
-      'Developer Platforms',
-      'AI/LLM applications',
-      'Technical Leadership',
+      'PostgreSQL',
+      'MySQL',
+      'Microsoft SQL Server',
+      'IBM Db2',
+      'MongoDB',
+      'Redis',
+      'RabbitMQ',
     ],
+  },
+  {
+    category: 'Cloud & platform',
+    items: ['GCP', 'AWS', 'Docker', 'Cloudflare'],
   },
 ]
 
@@ -67,10 +75,11 @@ export const education = [
   {
     institution: 'Henderson State University',
     detail: 'B.S., Computer Science',
+    dates: '2011',
   },
 ]
 
-export type ExperienceArea = {
+export type ExperienceRole = {
   name: string
   dates?: string
   bullets: string[]
@@ -78,165 +87,115 @@ export type ExperienceArea = {
 
 export type ExperienceEntry = {
   company: string
-  role: string
   dates: string
   location?: string
-  intro?: string
-  areas?: ExperienceArea[]
-  bullets?: string[]
+  roles: ExperienceRole[]
 }
-
-export const workAreas = [
-  {
-    name: 'Full-stack product engineering',
-    details:
-      'React and TypeScript on the frontend; Node.js, Go, Java, SQL, and APIs on the backend.',
-  },
-  {
-    name: 'Architecture & technical leadership',
-    details:
-      'System design, modernization, architectural decisions, mentoring, and technical direction while remaining hands-on.',
-  },
-  {
-    name: 'High-scale product systems',
-    details:
-      'Experience across Shopify Checkout, fintech, travel, healthcare systems, and other production systems with significant operational requirements.',
-  },
-  {
-    name: 'Developer platforms & AI',
-    details:
-      "Built and operated internal & external developer tooling, including Shopify's internal AI chat platform used by thousands of employees.",
-  },
-]
-
-export const selectedProjects = [
-  {
-    name: 'Portaler',
-    subtitle: 'Real-time collaborative mapping platform for Albion Online',
-    githubUrl: 'https://github.com/mawburn/portaler-core',
-    metrics: [
-      ['22K', 'monthly active unique users'],
-      ['15M', 'API requests'],
-      ['75K', 'Discord roles monitored'],
-      ['~$30/mo', 'Hetzner production server'],
-    ],
-    technologies: ['TypeScript', 'React', 'Node.js', 'Express', 'PostgreSQL', 'Redis', 'Docker'],
-  },
-]
 
 export const experience: ExperienceEntry[] = [
   {
     company: 'Shopify',
-    role: 'Senior Software Engineer',
     dates: 'April 2021 – August 2026',
-    intro:
-      'Product and platform engineering across Shopify Checkout, Checkout Extensibility, and internal AI developer tooling at Shopify scale.',
-    areas: [
+    roles: [
       {
-        name: 'Dev AI / Augmented Engineering',
+        name: 'Senior Engineer, Dev AI',
         dates: 'March 2025 – August 2026',
         bullets: [
-          'Launched, built, operated, and evolved an internal AI chat and developer platform used in the daily workflows of thousands of Shopify employees.',
-          'Built production developer infrastructure around LLMs: full-stack React/TypeScript application work, a Node.js backend, LLM integrations, internal APIs, and developer-oriented workflows.',
-          'Designed and implemented AI-assisted engineering capabilities intended to make AI useful inside real software-development workflows rather than functioning as a generic chat interface.',
-          'Built integrations between the AI platform and Shopify internal systems, working across frontend/backend boundaries, application architecture, deployment, reliability, and developer experience.',
-          'Contributed technically as the platform grew from an early internal tool into a broadly adopted product and helped shape the emerging Augmented Engineering function.',
+          "Independently proposed, launched, and operated LibreChat as Shopify's company-wide internal AI chat platform, used daily by thousands of employees.",
+          'Owned reliability and scalability of the Node.js/MongoDB platform, improving backend performance and Shopify-specific integrations while contributing fixes and features upstream to LibreChat.',
+          'Addressed MCP reconnection storms across 37 internal servers using throttling, backoff, circuit breakers, and OAuth recovery to improve platform resilience.',
+          'Served as a subject-matter expert on applied AI, AI-assisted development, and LLM application engineering, advising engineers on practical usage and integrations.',
         ],
       },
       {
-        name: 'Checkout / Checkout Extensibility',
+        name: 'Senior Engineer, Checkout Extensibility',
         dates: 'April 2021 – March 2025',
         bullets: [
-          'Worked on Checkout Extensibility systems that enable merchants and developers to customize Shopify Checkout, a business-critical surface whose resulting checkout experiences are seen by hundreds of millions of people.',
-          'Served as a key engineer on the initial Checkout Editor team, contributing to system design, application architecture, frontend architecture, data flows, API integration, developer interfaces, and core technical decisions.',
-          'Built complex merchant-facing Checkout Editor behavior with React and TypeScript while working across the editor UI, application data, backend/platform capabilities, APIs, and checkout extensibility systems.',
-          'Worked with internal-facing GraphQL APIs, application data contracts, platform services, and integration points connecting product UI to the underlying checkout platform.',
-          'Designed and implemented the original secure tracking-script injection architecture for Checkout Editor, enabling extensibility while isolating checkout from malicious or unsafe code.',
-          'Integrated checkout extensibility work with major Shopify systems including Shop Pay, Customer Accounts, and other checkout/platform teams, balancing system boundaries, compatibility, security, and cross-product behavior.',
+          'Drove architecture for major areas of Shopify Checkout Editor, including state management and its migration to signals, Shop Pay integration, and real-time synchronization between editor changes and checkout preview.',
+          'Aligned integrations across Checkout, Shop Pay, Admin, and Customer Accounts; the Customer Accounts team adopted the Checkout Editor platform for its own experiences. Mentored and onboarded engineers as the team grew.',
+          'Helped migrate tens of thousands of merchants from Checkout.liquid to React-based checkout with individualized AI-assisted migration plans, analytics migration tooling, metafield support, and compatibility improvements.',
         ],
       },
     ],
   },
   {
     company: 'Red Ventures',
-    role: 'Senior Software Engineer / Technical Lead',
     dates: 'March 2018 – April 2021',
-    intro:
-      'Hands-on technical lead and senior engineer across travel-product modernization, full-stack web applications, and backend data/event systems.',
-    areas: [
+    location: 'Charlotte, NC',
+    roles: [
       {
-        name: 'ExpertFlyer / The Points Guy Travel',
+        name: 'Senior Software Engineer, Tech Lead',
         bullets: [
-          'Led the engineering effort to re-architect ExpertFlyer after it became part of The Points Guy / Red Ventures travel organization, while continuing to write production code.',
-          'Helped define the new architecture, break apart and replace legacy functionality, determine implementation approaches, mentor engineers, and build rapid proofs of concept for technical evaluation.',
-          'Built Go backend services, REST APIs, business logic, application workflows, and integrations as the primary backend foundation for the new ExpertFlyer architecture.',
-          'Designed Go services and REST APIs that integrated with the existing legacy Java Struts application during the ExpertFlyer modernization without working on the Struts application itself.',
-          'Contributed to the modern full-stack application using React and TypeScript alongside the Go backend architecture.',
-        ],
-      },
-      {
-        name: 'CreditCards.com',
-        bullets: [
-          'Helped build and launch an advertising/customer-facing portal using React, TypeScript, and Node.js.',
-          'Built separate Java backend functionality for event tracking and data processing, consolidating user/event information into shared ETL-style data flows after acquisitions within Red Ventures.',
+          'Led a seven-engineer team rebuilding ExpertFlyer for The Points Guy, replacing legacy systems with a React/TypeScript frontend and Go backend integrated with existing Java services.',
+          'Set frontend architecture and established TypeScript patterns that contributed to broader TypeScript adoption across Red Ventures.',
+          'Guided backend architecture and migration decisions, defining how Go services would replace legacy Java workflows.',
+          'Launched a CreditCards.com advertising portal and built Java data-processing and event-tracking systems used across acquired businesses.',
         ],
       },
     ],
   },
   {
     company: 'ABC Financial Services',
-    role: 'Senior Software Engineer',
     dates: 'September 2016 – March 2018',
-    bullets: [
-      'Worked on a greenfield full-stack platform with React, TypeScript/JavaScript, Node.js, Java/Spring, PostgreSQL, SQL, REST APIs, and AWS-hosted production systems.',
-      'Built user-facing React functionality and Node.js service-layer code connecting frontend behavior to backend services, APIs, business logic, and PostgreSQL-backed data.',
-      'Contributed to application architecture, API design, relational data modeling/data flows, backend integration, and product/technical strategy.',
-      'Worked across Java/Spring services and cloud-hosted infrastructure where appropriate while maintaining substantial hands-on full-stack ownership.',
+    location: 'Sherwood, AR',
+    roles: [
+      {
+        name: 'Senior Software Engineer',
+        bullets: [
+          'Owned the React component library and Node.js backend services for a greenfield platform, connecting user workflows to Java/Spring services and PostgreSQL.',
+          'Built user-facing experiences and contributed to application architecture, API design, AWS infrastructure, and product strategy.',
+        ],
+      },
     ],
   },
   {
     company: 'Arkansas Blue Cross Blue Shield',
-    role: 'Systems Analyst Programmer III',
     dates: 'October 2013 – September 2016',
-    bullets: [
-      'Built and modernized a critical database-backed healthcare application used daily by medical facilities across Arkansas and designed to support thousands of users.',
-      'Delivered substantial feature development, performance improvements, usability improvements, architecture work, application/data integration, and SQL/database development.',
-      'Worked on complex healthcare workflows and production reliability for software depended upon by real healthcare organizations.',
-      'Took on increasing technical responsibility over time, including mentoring junior developers and improving existing enterprise systems rather than simply maintaining them.',
+    location: 'Little Rock, AR',
+    roles: [
+      {
+        name: 'Systems Analyst Programmer III (Senior Software Engineer)',
+        bullets: [
+          'Developed and maintained a critical database-backed healthcare application used daily by medical facilities across Arkansas and designed for thousands of users.',
+          'Led modernization, performance, usability, and feature work across data-intensive workflows and relational database integrations; mentored junior engineers.',
+        ],
+      },
     ],
   },
   {
     company: 'Baptist Health',
-    role: 'Web Analyst',
     dates: 'January 2012 – October 2013',
-    bullets: [
-      'Developed an internal full-stack hospital application suite with authentication, single sign-on, configurable user roles, granular permissions, database-backed workflows, and internal web interfaces.',
-      'Helped migrate important hospital workflows from mainframe-based processes into modern web applications across application logic, relational data, workflow design, and hospital-process integration.',
-      'Maintained and supported more than 12 additional applications and databases while building and modernizing core hospital systems.',
+    location: 'Little Rock, AR',
+    roles: [
+      {
+        name: 'Web Analyst (Software Engineer)',
+        bullets: [
+          'Built an internal full-stack application suite for hospital operations with single sign-on, configurable roles, granular permissions, and database-backed workflows.',
+          'Moved critical workflows from mainframe systems to web applications and supported more than a dozen existing applications and databases.',
+        ],
+      },
     ],
   },
+]
+
+export const selectedProjects = [
   {
-    company: 'Acxiom',
-    role: 'Configuration Management Intern',
-    dates: 'May 2011 – August 2011',
-    location: 'Conway, Arkansas',
+    name: 'Portaler',
+    role: 'Creator & Lead Developer',
+    dates: 'Open source, 2020 – 2021',
+    githubUrl: 'https://github.com/mawburn/portaler-core',
     bullets: [
-      'Automated categorization and documentation of large enterprise folder structures using Perl within an established configuration-management environment.',
-      'Worked with Subversion and enterprise development processes while building scripts that traversed filesystem structures, categorized existing content, and reduced manual inspection/documentation work.',
+      'Independently architected, built, deployed, and operated a multi-tenant collaborative mapping platform serving approximately 23,000 monthly active users and 15 million API requests per month.',
+      'Built a Discord-integrated authorization system monitoring roles for 75,000 users across 500 Discord servers, enabling guild- and alliance-specific access controls.',
+      'Developed the TypeScript-based platform with React, Node.js, PostgreSQL, Redis, and interactive graph visualization for real-time collaborative mapping.',
     ],
   },
 ]
 
 export const militaryService = {
-  organization: 'U.S. Army National Guard — 39th Infantry Brigade Combat Team',
+  organization: 'Army National Guard',
   dates: 'April 2004 – April 2011',
-  details:
-    'Seven years of service while completing school and beginning my technical career, including a deployment in support of Operation Iraqi Freedom.',
-  roles:
-    'Trained or served across several specialties as responsibilities changed, including 25B Information Technology Specialist / Information Systems Operator-Analyst, 25F Network Switching Systems Operator-Maintainer, 11B Infantryman, 88M Motor Transport Operator, and 92Y Unit Supply Specialist.',
   bullets: [
-    'Performed military IT and communications-systems work involving deployment, installation, operation, troubleshooting, and maintenance of information systems, network/communications equipment, and telecommunications information-management processes.',
-    'Documented technical procedures and requirements, prepared reports and system-related documentation, and helped coordinate technical and operational tasks.',
-    'Developed early leadership and operational skills through task delegation, training other soldiers, planning and executing assigned tasks, adapting to changing requirements, ROTC participation, and military leadership training.',
+    'Deployed in support of Operation Iraqi Freedom (2008); developed leadership, adaptability, teamwork, and decision-making skills in high-pressure environments.',
   ],
 }

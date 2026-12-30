@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { PageHeader } from '~/components/PageHeader'
 import { PageSection } from '~/components/PageSection'
 import {
@@ -6,7 +8,7 @@ import {
   militaryService,
   resumeProfile,
   selectedProjects,
-  workAreas,
+  skills,
 } from '~/data/resume'
 import { cachePolicies, routeCacheHeaders } from '~/utils/cache'
 import { canonicalLink, pageMeta } from '~/utils/seo'
@@ -18,13 +20,13 @@ export const links: Route.LinksFunction = () => [canonicalLink('/resume')]
 
 export function meta() {
   return pageMeta({
-    title: 'Matt Burnett | Senior / Staff Software Engineer',
+    title: 'Matt Burnett | Senior Software Engineer',
     description:
-      'Senior and Staff-level software engineer with nearly 15 years of experience building full-stack products and high-scale systems with TypeScript, React, Node.js, Go, SQL, and cloud infrastructure. Former Shopify engineer.',
+      'Senior software engineer and technical leader with nearly 15 years building production web applications, developer platforms, and AI-powered systems. Former Shopify engineer.',
     path: '/resume',
     type: 'profile',
     keywords:
-      'Matt Burnett Resume, Senior Software Engineer, Staff Software Engineer, Shopify, React, TypeScript, Node.js, Go, Java, GraphQL, REST APIs, PostgreSQL, AI Developer Tools, Platform Engineering',
+      'Matt Burnett Resume, Senior Software Engineer, Tech Lead, Shopify, React, TypeScript, Node.js, Go, Java, GraphQL, REST APIs, PostgreSQL, MCP, LLM Application Engineering, AI Platforms',
   })
 }
 
@@ -39,6 +41,26 @@ function BulletList({ bullets }: { bullets: string[] }) {
         <li key={bullet}>{bullet}</li>
       ))}
     </ul>
+  )
+}
+
+function EntryHeading({
+  title,
+  dates,
+  children,
+}: {
+  title: string
+  dates: string
+  children?: ReactNode
+}) {
+  return (
+    <div className="mb-4 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
+      <div>
+        <h3 className="text-[1.375rem] font-bold leading-snug">{title}</h3>
+        {children}
+      </div>
+      <p className="whitespace-nowrap text-base text-muted">{dates}</p>
+    </div>
   )
 }
 
@@ -88,46 +110,39 @@ export default function Resume() {
           </div>
         </PageHeader>
 
-        <PageSection id="what-i-do" title="What I do">
-          <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-            {workAreas.map(area => (
-              <div key={area.name}>
-                <h3 className="font-bold">{area.name}</h3>
-                <p className="mt-1 text-[1.0625rem] leading-normal text-muted">{area.details}</p>
+        <PageSection id="skills" title="Skills">
+          <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+            {skills.map(group => (
+              <div key={group.category}>
+                <dt className="font-bold">{group.category}</dt>
+                <dd className="mt-1 text-[1.0625rem] leading-normal text-muted">
+                  {group.items.join(', ')}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </PageSection>
 
         <PageSection id="experience" title="Experience">
           <div className="space-y-12">
             {experience.map(job => (
               <article key={job.company}>
-                <div className="mb-4 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
-                  <div>
-                    <h3 className="text-[1.375rem] font-bold leading-snug">{job.company}</h3>
-                    <p>{job.role}</p>
-                    {job.location && <p className="text-base text-muted">{job.location}</p>}
-                  </div>
-                  <p className="whitespace-nowrap text-base text-muted">{job.dates}</p>
+                <EntryHeading title={job.company} dates={job.dates}>
+                  {job.location && <p className="text-base text-muted">{job.location}</p>}
+                </EntryHeading>
+                <div className="space-y-7">
+                  {job.roles.map(role => (
+                    <section key={role.name}>
+                      <div className="mb-3 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
+                        <h4 className="text-lg font-bold">{role.name}</h4>
+                        {role.dates && (
+                          <p className="whitespace-nowrap text-base text-muted">{role.dates}</p>
+                        )}
+                      </div>
+                      <BulletList bullets={role.bullets} />
+                    </section>
+                  ))}
                 </div>
-                {job.intro && <p className="mb-5">{job.intro}</p>}
-
-                {job.areas ? (
-                  <div className="space-y-7">
-                    {job.areas.map(area => (
-                      <section key={area.name}>
-                        <div className="mb-3 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
-                          <h4 className="text-lg font-bold">{area.name}</h4>
-                          {area.dates && <p className="text-base text-muted">{area.dates}</p>}
-                        </div>
-                        <BulletList bullets={area.bullets} />
-                      </section>
-                    ))}
-                  </div>
-                ) : job.bullets ? (
-                  <BulletList bullets={job.bullets} />
-                ) : null}
               </article>
             ))}
           </div>
@@ -136,89 +151,39 @@ export default function Resume() {
         <PageSection id="projects" title="Selected projects">
           {selectedProjects.map(project => (
             <article key={project.name}>
-              <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                <div>
-                  <h3 className="text-[1.375rem] font-bold leading-snug">{project.name}</h3>
-                  <p>{project.subtitle}</p>
-                </div>
+              <EntryHeading title={project.name} dates={project.dates}>
+                <p>{project.role}</p>
+              </EntryHeading>
+              <BulletList bullets={project.bullets} />
+              <p className="mt-5">
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-link whitespace-nowrap"
+                  className="text-link"
                 >
                   View source on GitHub
                 </a>
-              </div>
-
-              <div className="mb-6 grid grid-cols-2 gap-6 md:grid-cols-4">
-                {project.metrics.map(([value, label]) => (
-                  <div key={label}>
-                    <p className="text-2xl font-bold">{value}</p>
-                    <p className="text-base text-muted">{label}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-4">
-                <p>
-                  Built and operated an open-source full-stack platform that grew to approximately{' '}
-                  <strong className="font-bold">22K monthly active unique users</strong> and handled
-                  approximately <strong className="font-bold">15M API requests</strong>, with a
-                  Discord integration monitoring roughly{' '}
-                  <strong className="font-bold">75K user roles across 500 Discord servers</strong>{' '}
-                  while I operated it.
-                </p>
-                <p>
-                  Designed the React/TypeScript frontend, Node/Express API services,
-                  PostgreSQL/Redis data layer, Discord OAuth and role-based access integration,
-                  Docker deployment, and production infrastructure for a multi-tenant, real-time
-                  collaborative mapping system used by many separate guilds and alliances, each with
-                  private mapping data and Discord-based access controls.
-                </p>
-                <p>
-                  The production system ran on a roughly{' '}
-                  <strong className="font-bold">$30/month Hetzner server</strong> and typically
-                  consumed only <strong className="font-bold">5–10% of available resources</strong>,
-                  leaving substantial headroom despite meaningful production traffic.
-                </p>
-                <p>
-                  After I stopped maintaining Portaler, I archived the original repository and the
-                  open-source project moved into community development.
-                </p>
-              </div>
-
-              <p className="mt-5 text-base text-muted">
-                <span className="font-bold text-text">Technology:</span>{' '}
-                {project.technologies.join(' · ')}
               </p>
-            </article>
-          ))}
-        </PageSection>
-
-        <PageSection id="education" title="Education">
-          {education.map(school => (
-            <article key={school.institution}>
-              <h3 className="text-[1.375rem] font-bold leading-snug">{school.institution}</h3>
-              <p>{school.detail}</p>
             </article>
           ))}
         </PageSection>
 
         <PageSection id="military" title="Military service">
           <article>
-            <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
-              <div>
-                <h3 className="text-[1.375rem] font-bold leading-snug">
-                  {militaryService.organization}
-                </h3>
-                <p className="mt-2">{militaryService.details}</p>
-              </div>
-              <p className="whitespace-nowrap text-base text-muted">{militaryService.dates}</p>
-            </div>
-            <p className="mb-5 text-muted">{militaryService.roles}</p>
+            <EntryHeading title={militaryService.organization} dates={militaryService.dates} />
             <BulletList bullets={militaryService.bullets} />
           </article>
+        </PageSection>
+
+        <PageSection id="education" title="Education">
+          {education.map(school => (
+            <article key={school.institution}>
+              <EntryHeading title={school.institution} dates={school.dates}>
+                <p>{school.detail}</p>
+              </EntryHeading>
+            </article>
+          ))}
         </PageSection>
       </div>
     </>
