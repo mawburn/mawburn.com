@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { headers, loader } from '~/routes/home'
 import { fetchContributions } from '~/utils/github-contributions'
+import { fetchSideProjects } from '~/utils/side-projects'
 import { fetchWeatherReport, NO_REPORT, type WeatherReport } from '~/utils/weather-report'
 
 vi.mock('~/utils/github-contributions', () => ({ fetchContributions: vi.fn() }))
+vi.mock('~/utils/side-projects', () => ({ fetchSideProjects: vi.fn() }))
 vi.mock('~/utils/weather-report', async importOriginal => ({
   ...(await importOriginal<object>()),
   fetchWeatherReport: vi.fn(),
@@ -37,6 +39,13 @@ const report: WeatherReport = {
   airQuality: 23,
 }
 
+const projects = ['a', 'b', 'c', 'd'].map(name => ({
+  name,
+  url: `https://burnett.ninja/${name}`,
+  description: '',
+  updated: '2026-12-29T20:20:28.000Z',
+}))
+
 const cacheControl = (init: { headers?: ConstructorParameters<typeof Headers>[0] } | null) =>
   headers({
     parentHeaders: new Headers(),
@@ -46,6 +55,7 @@ const cacheControl = (init: { headers?: ConstructorParameters<typeof Headers>[0]
 describe('home loader', () => {
   beforeEach(() => {
     vi.mocked(fetchContributions).mockReset().mockResolvedValue(contributions)
+    vi.mocked(fetchSideProjects).mockReset().mockResolvedValue(projects)
     vi.mocked(fetchWeatherReport).mockReset().mockResolvedValue(report)
   })
 
@@ -56,6 +66,7 @@ describe('home loader', () => {
     expect(result.data.recentPosts[0].excerpt).toBe('Nearly 5.5 years at Shopify.')
     expect(result.data.contributions).toEqual(contributions)
     expect(result.data.report).toEqual(report)
+    expect(result.data.sideProjects.map(project => project.name)).toEqual(['a', 'b', 'c'])
     expect(cacheControl(result.init)).toBe('max-age=1800')
   })
 
@@ -66,6 +77,14 @@ describe('home loader', () => {
     expect(result.data.contributions).toBeNull()
     expect(cacheControl(result.init)).toBe('max-age=300')
   })
+  it('still renders without the side projects', async () => {
+    vi.mocked(fetchSideProjects).mockResolvedValue([])
+    const result = await loader()
+
+    expect(result.data.sideProjects).toEqual([])
+    expect(cacheControl(result.init)).toBe('max-age=1800')
+  })
+
   it('does not wait long for the weather, and only caches that page briefly', async () => {
     vi.useFakeTimers()
     vi.mocked(fetchWeatherReport).mockReturnValue(new Promise(() => {}))

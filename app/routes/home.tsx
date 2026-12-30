@@ -4,6 +4,7 @@ import { getAllPostsMetadataWithUpdated } from '~/utils/blog-config'
 import { cachePolicies, routeCacheHeaders } from '~/utils/cache'
 import { fetchContributions } from '~/utils/github-contributions'
 import { canonicalLink, pageMeta } from '~/utils/seo'
+import { fetchSideProjects } from '~/utils/side-projects'
 import { fetchWeatherReport, isComplete, NO_REPORT } from '~/utils/weather-report'
 import { Welcome } from '~/welcome/welcome'
 
@@ -38,10 +39,11 @@ const weatherInTime = () =>
   ])
 
 export async function loader() {
-  const [posts, contributions, report] = await Promise.all([
+  const [posts, contributions, report, projects] = await Promise.all([
     getAllPostsMetadataWithUpdated(),
     fetchContributions('mawburn'),
     weatherInTime(),
+    fetchSideProjects(),
   ])
   const recentPosts = posts.slice(0, 3).map(({ slug, title, date, excerpt, category }) => ({
     slug,
@@ -52,7 +54,7 @@ export async function loader() {
   }))
 
   return data(
-    { recentPosts, contributions, report },
+    { recentPosts, sideProjects: projects.slice(0, 3), contributions, report },
     contributions && isComplete(report) ? undefined : { headers: { [INCOMPLETE_HEADER]: '1' } }
   )
 }
