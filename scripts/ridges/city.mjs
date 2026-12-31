@@ -9,7 +9,7 @@
  */
 import { isInView, placeLamps, project, SEED } from './lights.mjs'
 import { clamp, createRandom, lerp, lineNoise, smoothstep } from './noise.mjs'
-import { BANK, BRIDGE, CITY, GLINT, hex, LIT, mix, RIVER } from './palette.mjs'
+import { BANK, BRIDGE, BRIDGE_LIT, CITY, GLINT, hex, LIT, mix, RIVER } from './palette.mjs'
 import { pack, tidy } from './path.mjs'
 import { across, HEIGHT, height, WIDTH } from './view.mjs'
 
@@ -352,8 +352,11 @@ function roadside() {
 }
 /** The road shows in full between the middle two of these, and is gone at the outer two. */
 const ROAD_FADES = [1965, 2200, 2345, 2400]
+/** At night it would run on through the neon sign. */
+const ROAD_FADES_LIT = [2165, 2230, 2345, 2400]
 
-function fremontBridge() {
+/** `trees` stand in front of the road and behind the arch. */
+function fremontBridge(colors, fades, trees = '') {
   const { turn, deck, top, pier, meet, span, end } = FREMONT
   const a = (turn * Math.PI) / 180
   const at = (along, up) =>
@@ -376,7 +379,7 @@ function fremontBridge() {
   const road = [...[-520, -span, 0, span, end].map(m => at(m, deck)), ...ramp]
   /** The road as a band that thins out along the ramp, `low` to `high` across its thickness. */
   const band = (color, low, high) => {
-    const thin = ([x]) => lerp(0.3, 1, smoothstep(ROAD_FADES[0], ROAD_FADES[1], x))
+    const thin = ([x]) => lerp(0.3, 1, smoothstep(fades[0], fades[1], x))
     const edge = side => road.map(([x, y]) => [x, y + side * thin([x])])
     return `<path fill="${hex(color)}" d="${tidy(shape([...edge(low), ...edge(high).toReversed()]))}"/>`
   }
@@ -402,24 +405,26 @@ function fremontBridge() {
     .join('')
   const stroke = (color, width, d) =>
     `<path stroke="${hex(color)}" stroke-width="${width}" d="${d}"/>`
-  const [from, ...stops] = ROAD_FADES
+  const [from, ...stops] = fades
   const reach = stops.at(-1) - from
-  const fade = ROAD_FADES.map((x, i) => {
-    return `<stop offset="${round((100 * (x - from)) / reach)}%" stop-color="#fff"${i % 3 ? '' : ' stop-opacity="0"'}/>`
-  }).join('')
+  const fade = fades
+    .map((x, i) => {
+      return `<stop offset="${round((100 * (x - from)) / reach)}%" stop-color="#fff"${i % 3 ? '' : ' stop-opacity="0"'}/>`
+    })
+    .join('')
   return `<linearGradient id="along" gradientUnits="userSpaceOnUse" x1="${from}" x2="${from + reach}">${fade}</linearGradient>
 ${mask('road', 'along')}
 <g mask="url(#road)">
-<path fill="none" stroke="${hex(BRIDGE.shade)}" stroke-width="1.3" d="${columns}"/>
-${band(BRIDGE.steel, -1.1, 1.1)}
-${band(BRIDGE.deck, -1.35, -0.65)}
+<path fill="none" stroke="${hex(colors.shade)}" stroke-width="1.3" d="${columns}"/>
+${band(colors.steel, -1.1, 1.1)}
+${band(colors.deck, -1.35, -0.65)}
 </g>
-${roadside()}
+${trees}
 <g fill="none" stroke-linejoin="round">
-${stroke(BRIDGE.shade, 1.7, piers)}
-${stroke(BRIDGE.shade, 0.5, hangers)}
-${stroke(BRIDGE.steel, 1.5, line(haunch(-1)) + line(haunch(1)))}
-${stroke(BRIDGE.steel, 2, line(range(-span, span, 24).map(m => at(m, arch(m)))))}
+${stroke(colors.shade, 1.7, piers)}
+${stroke(colors.shade, 0.5, hangers)}
+${stroke(colors.steel, 1.5, line(haunch(-1)) + line(haunch(1)))}
+${stroke(colors.steel, 2, line(range(-span, span, 24).map(m => at(m, arch(m)))))}
 </g>`
 }
 
@@ -460,7 +465,7 @@ ${mask('fade', 'side', 'air')}
 <g mask="url(#fade)">
 ${paint}
 </g>
-${fremontBridge()}`
+${fremontBridge(BRIDGE, ROAD_FADES, roadside())}`
 }
 
 /** The band below eye level that holds the city, so that its layers stay small. */
@@ -536,11 +541,15 @@ function drawGlints(places) {
 <g fill="${hex(GLINT)}">${stars}</g>`
 }
 
-/** The files by name: the city, two layers of lamps for dark days, and the glints of sunny ones. */
+/**
+ * The files by name: the city, two layers of lamps for dark days, the glints of sunny ones, and the
+ * bridge lit up for the night.
+ */
 export function drawCity() {
   const inBand = content => svg(BAND.top, BAND.height, content)
   return {
     'portland-by-day.svg': inBand(drawLand()),
+    'fremont-bridge-lit.svg': inBand(fremontBridge(BRIDGE_LIT, ROAD_FADES_LIT)),
     ...Object.fromEntries(
       drawLamps().map((lamps, i) => [`portland-by-day-lamps-${i + 1}.svg`, inBand(lamps)])
     ),
