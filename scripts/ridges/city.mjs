@@ -10,6 +10,7 @@
 import { isInView, placeLamps, project, SEED } from './lights.mjs'
 import { clamp, createRandom, lerp, lineNoise, smoothstep } from './noise.mjs'
 import { BANK, BRIDGE, CITY, GLINT, hex, LIT, mix, RIVER } from './palette.mjs'
+import { pack, tidy } from './path.mjs'
 import { across, HEIGHT, height, WIDTH } from './view.mjs'
 
 const KM = { near: 3.6, far: 10 }
@@ -95,7 +96,7 @@ function canvas() {
       for (const [color, d] of parts) colors.set(color, (colors.get(color) ?? '') + d)
       for (const [color, d] of colors) add(color, d)
     },
-    toString: () => paths.map(({ color, d }) => `<path fill="${color}" d="${d}"/>`).join('\n'),
+    toString: () => paths.map(({ color, d }) => `<path fill="${color}" d="${pack(d)}"/>`).join(''),
   }
 }
 
@@ -113,12 +114,15 @@ function treetops(random, km, { from, to, ground, tall, gap, depth = 34 }) {
   const clumps = at => 0.5 + 0.5 * wave(at)
   let x = from
   let d = `M${from} ${coarse(y + depth)}V${coarse(y)}`
+  let isBare = false
   while (x < to) {
     if (!isClear(x, y - 10)) {
       x += 10
-      d += `H${coarse(x)}`
+      isBare = true
       continue
     }
+    if (isBare) d += `H${coarse(x)}`
+    isBare = false
     const wide = coarse(gap * meter * lerp(0.6, 1.5, random()))
     const up = tall * meter * lerp(0.25, 1, random() ** 1.6) * lerp(0.6, 1.2, clumps(x / 26))
     // A round crown, or now and then the point of a fir.
@@ -128,7 +132,7 @@ function treetops(random, km, { from, to, ground, tall, gap, depth = 34 }) {
         : `q${coarse(wide / 2)} ${coarse(-up * 1.6)} ${wide} 0`
     x = coarse(x + wide)
   }
-  return `${d}V${coarse(y + depth)}z`
+  return `${d}${isBare ? `H${coarse(x)}` : ''}V${coarse(y + depth)}z`
 }
 
 /** Across the drawing at one distance, as a place on the map. */
@@ -344,7 +348,7 @@ function roadside() {
     const up = lerp(2, 7, random() ** 1.7) * lerp(1.3, 0.75, (x - 1930) / 220)
     d += `M${coarse(x)} 327.5q${round(wide / 2)} ${round(-2 * up)} ${round(wide)} 0z`
   }
-  return `<path fill="${colorAt('trees', 5.4)}" d="${d}"/>`
+  return `<path fill="${colorAt('trees', 5.4)}" d="${pack(d)}"/>`
 }
 /** The road shows in full between the middle two of these, and is gone at the outer two. */
 const ROAD_FADES = [1965, 2200, 2345, 2400]
@@ -360,7 +364,7 @@ function fremontBridge() {
         up
       )
     )
-  const line = points => `M${points.map(p => p.map(round).join(' ')).join('L')}`
+  const line = points => tidy(`M${points.map(p => p.map(round).join(' ')).join('L')}`)
   const range = (from, to, steps) =>
     Array.from({ length: steps + 1 }, (_, i) => lerp(from, to, i / steps))
   /** A parabola through top and deck, a little steeper below it to reach the piers. */
@@ -374,7 +378,7 @@ function fremontBridge() {
   const band = (color, low, high) => {
     const thin = ([x]) => lerp(0.3, 1, smoothstep(ROAD_FADES[0], ROAD_FADES[1], x))
     const edge = side => road.map(([x, y]) => [x, y + side * thin([x])])
-    return `<path fill="${hex(color)}" d="${shape([...edge(low), ...edge(high).toReversed()])}"/>`
+    return `<path fill="${hex(color)}" d="${tidy(shape([...edge(low), ...edge(high).toReversed()]))}"/>`
   }
   const haunch = side => [
     at(side * span, pier),
@@ -401,10 +405,10 @@ function fremontBridge() {
   const [from, ...stops] = ROAD_FADES
   const reach = stops.at(-1) - from
   const fade = ROAD_FADES.map((x, i) => {
-    return `<stop offset="${round((100 * (x - from)) / reach)}%" stop-color="#fff" stop-opacity="${i % 3 ? 1 : 0}"/>`
+    return `<stop offset="${round((100 * (x - from)) / reach)}%" stop-color="#fff"${i % 3 ? '' : ' stop-opacity="0"'}/>`
   }).join('')
   return `<linearGradient id="along" gradientUnits="userSpaceOnUse" x1="${from}" x2="${from + reach}">${fade}</linearGradient>
-<mask id="road" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${HEIGHT}"><path fill="url(#along)" d="M0 0H${WIDTH}V${HEIGHT}H0z"/></mask>
+${mask('road', 'along')}
 <g mask="url(#road)">
 <path fill="none" stroke="${hex(BRIDGE.shade)}" stroke-width="1.3" d="${columns}"/>
 ${band(BRIDGE.steel, -1.1, 1.1)}
@@ -418,6 +422,10 @@ ${stroke(BRIDGE.steel, 1.5, line(haunch(-1)) + line(haunch(1)))}
 ${stroke(BRIDGE.steel, 2, line(range(-span, span, 24).map(m => at(m, arch(m)))))}
 </g>`
 }
+
+/** A mask for the whole drawing. Smaller regions, like the default, shift its shades a little. */
+const mask = (id, ...gradients) =>
+  `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${HEIGHT}">${gradients.map(name => `<path fill="url(#${name})" d="M0 0H${WIDTH}V${HEIGHT}H0z"/>`).join('')}</mask>`
 
 const svg = (top, height, content) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${WIDTH} ${height}" width="${WIDTH}" height="${height}">
@@ -435,21 +443,20 @@ function drawLand() {
   river(paint)
   flats(paint, random)
   const fade = (id, attributes, stops) =>
-    `<linearGradient id="${id}" ${attributes}>${stops.map(([offset, color, opacity]) => `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`
-  return `<defs>
-${fade('side', `gradientUnits="userSpaceOnUse" x1="800" x2="1940"`, [
-  [0, '#fff', 0],
-  [0.2, '#fff', 0.35],
-  [0.7, '#fff', 0.5],
-  [1, '#fff', 1],
+    `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${attributes}>${stops.join('')}</linearGradient>`
+  // White keeps what it covers and black, the default, hides it.
+  return `${fade('side', 'x1="800" x2="1940"', [
+    '<stop stop-color="#fff" stop-opacity="0"/>',
+    '<stop offset=".2" stop-color="#fff" stop-opacity=".35"/>',
+    '<stop offset=".7" stop-color="#fff" stop-opacity=".5"/>',
+    '<stop offset="1" stop-color="#fff"/>',
+  ])}
+${fade('air', 'x1="0" x2="0" y1="246" y2="326"', [
+  '<stop/>',
+  '<stop offset=".45" stop-opacity=".5"/>',
+  '<stop offset="1" stop-opacity="0"/>',
 ])}
-${fade('air', `gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="246" y2="326"`, [
-  [0, '#000', 1],
-  [0.45, '#000', 0.5],
-  [1, '#000', 0],
-])}
-<mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${HEIGHT}"><path fill="url(#side)" d="M0 0H${WIDTH}V${HEIGHT}H0z"/><path fill="url(#air)" d="M0 0H${WIDTH}V${HEIGHT}H0z"/></mask>
-</defs>
+${mask('fade', 'side', 'air')}
 <g mask="url(#fade)">
 ${paint}
 </g>
@@ -473,20 +480,23 @@ function drawLamps() {
     else if (luck < 0.26) halves[1].push(lamp)
   }
   return halves.map(half => {
-    const dots = half
-      .map(({ x, y, near }) => {
-        const wide = lerp(1.2, 2.2, near)
-        // Half of them windows, wider than high.
-        const long = random() < 0.5 ? lerp(1, 3, random()) : 0
-        return `<path stroke-width="${round(wide)}" d="M${round(x)} ${round(y)}h${round(long)}"/>`
-      })
+    const pens = {}
+    for (const { x, y, near } of half) {
+      const wide = round(lerp(1.2, 2.2, near))
+      // Half of them windows, wider than high.
+      const long = random() < 0.5 ? lerp(1, 3, random()) : 0
+      // Each its own path: browsers draw a line that is alone in one a little differently.
+      pens[wide] = `${pens[wide] ?? ''}<path d="M${round(x)} ${round(y)}h${round(long)}"/>`
+    }
+    const dots = Object.entries(pens)
+      .map(([wide, lamps]) => `<g stroke-width="${wide}">${lamps}</g>`)
       .join('')
     const halos = half
       .map(({ x, y, near }) => {
         return `<circle cx="${round(x)}" cy="${round(y)}" r="${round(lerp(4, 8, near))}"/>`
       })
       .join('')
-    return `<radialGradient id="halo"><stop offset="0" stop-color="${hex(LIT)}" stop-opacity=".5"/><stop offset="1" stop-color="${hex(LIT)}" stop-opacity="0"/></radialGradient>
+    return `<radialGradient id="halo"><stop stop-color="${hex(LIT)}" stop-opacity=".5"/><stop offset="1" stop-color="${hex(LIT)}" stop-opacity="0"/></radialGradient>
 <g fill="url(#halo)">${halos}</g>
 <g stroke="${hex(LIT)}" stroke-linecap="round">${dots}</g>`
   })
@@ -517,11 +527,12 @@ function drawGlints(places) {
       const { x, y } = seen(north, east, up)
       const [long, thin] = [round(7 * size), round(0.7 * size)]
       const [cx, cy] = [round(x), round(y)]
+      const disc = (r, fill = '') => `<circle cx="${cx}" cy="${cy}" r="${r}"${fill}/>`
       const ray = (rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`
-      return `<circle cx="${cx}" cy="${cy}" r="${round(6 * size)}" fill="url(#glow)"/>${ray(long, thin)}${ray(thin, long)}${ray(round(1.6 * size), round(1.6 * size))}`
+      return `${disc(round(6 * size), ' fill="url(#glow)"')}${ray(long, thin)}${ray(thin, long)}${disc(round(1.6 * size))}`
     })
     .join('')
-  return `<radialGradient id="glow"><stop offset="0" stop-color="${hex(GLINT)}" stop-opacity=".7"/><stop offset="1" stop-color="${hex(GLINT)}" stop-opacity="0"/></radialGradient>
+  return `<radialGradient id="glow"><stop stop-color="${hex(GLINT)}" stop-opacity=".7"/><stop offset="1" stop-color="${hex(GLINT)}" stop-opacity="0"/></radialGradient>
 <g fill="${hex(GLINT)}">${stars}</g>`
 }
 

@@ -8,10 +8,10 @@ const HEIGHT = 7 * PITCH - (PITCH - CELL)
 
 const LEVELS = [
   { className: 'text-cream', opacity: 0.1 },
-  { className: 'text-github-1', opacity: 1 },
-  { className: 'text-github-2', opacity: 1 },
-  { className: 'text-github-3', opacity: 1 },
-  { className: 'text-github-4', opacity: 1 },
+  { className: 'text-github-1' },
+  { className: 'text-github-2' },
+  { className: 'text-github-3' },
+  { className: 'text-github-4' },
 ]
 
 /**
@@ -70,6 +70,8 @@ export function ContributionGraph({ contributions }: { contributions: Contributi
       <svg
         viewBox={`0 0 ${width} ${HEIGHT}`}
         className="block h-auto w-full"
+        strokeWidth={2 * RADIUS}
+        strokeLinejoin="round"
         role="img"
         aria-label={`GitHub contribution graph: ${summary}, ${period}`}
       >
@@ -83,8 +85,6 @@ export function ContributionGraph({ contributions }: { contributions: Contributi
               opacity={LEVELS[level].opacity}
               fill="currentColor"
               stroke="currentColor"
-              strokeWidth={2 * RADIUS}
-              strokeLinejoin="round"
             />
           ) : null
         )}

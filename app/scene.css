@@ -2,6 +2,8 @@
 @import './scene-wind.css';
 @import './scene-city.css';
 @import './scene-sign.css';
+/* Only the home page loads this file. The reference has Tailwind add prefixes, as in app.css. */
+@reference './app.css';
 
 /*
  * The picture on the home page: the view north-east over forested ridges to Mount Rainier, Mount

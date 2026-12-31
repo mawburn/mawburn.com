@@ -25,6 +25,8 @@ pnpm dev
 
 Cloudflare Workers Caching is enabled in `wrangler.jsonc`. Cache hits can be served before the Worker runs. Public response TTLs live in `app/utils/cache.ts` and are applied by the React Router routes; error responses are marked `no-store` in `workers/app.ts`. The cache is separate from the manual Workers Cache API (`caches.default`).
 
+Static files get their TTLs from `public/_headers`. Cloudflare applies every rule that matches a file and joins the values, so each file must match only one rule with `Cache-Control`. Only names with a content hash and fonts are cached for good: the pictures are redrawn under the same names.
+
 After deploying, request the same URL twice and inspect `Cf-Cache-Status` (`MISS` then `HIT` on a warm cache):
 
 ```bash

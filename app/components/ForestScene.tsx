@@ -1,3 +1,5 @@
+import '~/scene.css'
+
 import {
   type CSSProperties,
   type ReactNode,

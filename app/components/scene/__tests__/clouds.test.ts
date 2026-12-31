@@ -57,12 +57,20 @@ describe('rainSlant', () => {
 describe('useCloudDrift', () => {
   const LOOP = 520_000
 
-  function setUp(animationName = 'drift') {
+  function setUp(animationName = 'drift', { currentTime = 100_000, delay = -30_000 } = {}) {
     const animation = {
       animationName,
-      currentTime: 100_000,
+      currentTime,
       playbackRate: 1,
-      effect: { getTiming: () => ({ duration: LOOP }) },
+      effect: {
+        timing: { duration: LOOP, delay, direction: 'normal' },
+        getTiming() {
+          return this.timing
+        },
+        updateTiming(changes: { direction: string }) {
+          this.timing = { ...this.timing, ...changes }
+        },
+      },
       updatePlaybackRate(rate: number) {
         this.playbackRate = rate
       },
@@ -90,26 +98,46 @@ describe('useCloudDrift', () => {
 
   it('changes pace and direction without moving the clouds', () => {
     const { animation, blow } = setUp()
-    const place = () => animation.currentTime % LOOP
+    /** How far along its path the cloud is, from 0 to 1. */
+    const place = () => {
+      const { delay, direction } = animation.effect.getTiming()
+      const done = ((animation.currentTime - delay) % LOOP) / LOOP
+      return direction === 'reverse' ? 1 - done : done
+    }
     const before = place()
 
     blow(16, 310)
     expect(animation.playbackRate).toBeCloseTo(2)
-    expect(place()).toBe(before)
+    expect(animation.effect.getTiming().direction).toBe('normal')
+    expect(place()).toBeCloseTo(before)
 
+    // Never a negative rate, which browsers cannot animate off the main thread.
     blow(16, 130)
-    expect(animation.playbackRate).toBeCloseTo(-2)
-    expect(place()).toBe(before)
-    // Far from its start, where an animation running backwards would end.
-    expect(animation.currentTime).toBeGreaterThan(LOOP * 100)
+    expect(animation.playbackRate).toBeCloseTo(2)
+    expect(animation.effect.getTiming().direction).toBe('reverse')
+    expect(place()).toBeCloseTo(before)
+
+    blow(16, 310)
+    expect(animation.effect.getTiming().direction).toBe('normal')
+    expect(place()).toBeCloseTo(before)
+  })
+
+  // Before its time is 0 an animation has not started, even with a negative delay.
+  it('never turns a cloud back to before its start', () => {
+    const { animation, blow } = setUp('recede', { currentTime: 2_000, delay: -LOOP / 2 })
+    blow(16, 40)
+    expect(animation.effect.getTiming().direction).toBe('reverse')
+    expect(animation.currentTime).toBeGreaterThanOrEqual(0)
+    expect((animation.currentTime + LOOP / 2) % LOOP).toBeCloseTo(LOOP / 2 - 2_000)
   })
 
   it('moves the clouds away from the viewer or closer with the wind along the view', () => {
     const { animation, blow } = setUp('recede')
     blow(16, 220)
-    expect(animation.playbackRate).toBeCloseTo(2)
+    expect(animation.effect.getTiming().direction).toBe('normal')
     blow(16, 40)
-    expect(animation.playbackRate).toBeCloseTo(-2)
+    expect(animation.playbackRate).toBeCloseTo(2)
+    expect(animation.effect.getTiming().direction).toBe('reverse')
   })
 
   it('gives clouds that appear later the pace of the wind', () => {

@@ -8,6 +8,7 @@
  */
 import { clamp, createRandom, lerp } from './noise.mjs'
 import { hex, LAMP_GLOW, LAMPS } from './palette.mjs'
+import { tidy } from './path.mjs'
 import { across, HEIGHT, height, SKYLINES, WIDTH } from './view.mjs'
 
 /** The viewpoint, roughly, and how high it is in meters. */
@@ -142,13 +143,12 @@ function dots(places) {
     .join('')
 }
 
+/** In the order of the pens, which shows where lamps overlap. */
 const paths = pens =>
-  `<g stroke="${hex(LAMPS.white)}" stroke-linecap="round">${[...pens].map(([pen, places]) => `<path ${pen} d="${dots(places)}"/>`).join('')}</g>`
+  `<g stroke="${hex(LAMPS.white)}" stroke-linecap="round">${[...pens].map(([pen, places]) => `<path ${pen} d="${tidy(dots(places))}"/>`).join('')}</g>`
 
 const svg = (top, height, content) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${WIDTH} ${height}" width="${WIDTH}" height="${height}">
-${content}
-</svg>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${WIDTH} ${height}" width="${WIDTH}" height="${height}">${content}</svg>
 `
 
 /**
@@ -172,7 +172,7 @@ export function drawLights() {
     const isBright = near > 0.3 && random() < (isStreet ? 0.13 : 0.06)
     const width = isBright ? lerp(2.2, 3.8, near) : lerp(1.4, 2.8, near) * lerp(0.8, 1.15, random())
     const strength = isBright ? 1 : lerp(0.85, 1, near) * (isStreet ? 1 : 0.8)
-    const opacity = strength.toFixed(1) === '1.0' ? '' : ` opacity="${strength.toFixed(1)}"`
+    const opacity = strength.toFixed(1) === '1.0' ? '' : ` opacity="${tidy(strength.toFixed(1))}"`
     // The commonest color is the group's.
     const color = lamp === 'white' ? '' : `stroke="${hex(LAMPS[lamp])}" `
     const pen = `${color}stroke-width="${width.toFixed(1)}"${opacity}`
@@ -186,13 +186,14 @@ export function drawLights() {
     const pens = layers[layer]
     if (!pens.has(pen)) pens.set(pen, [])
     pens.get(pen).push([round(x), round(y)])
-    if (isBright) {
-      halos[lamp] =
-        `${halos[lamp] ?? ''}<circle cx="${round(x)}" cy="${round(y)}" r="${round(lerp(6, 12, near))}"/>`
+    const reach = round(lerp(6, 12, near))
+    // Some at the right edge stand beyond it.
+    if (isBright && x - reach < WIDTH) {
+      halos[lamp] = `${halos[lamp] ?? ''}<circle cx="${round(x)}" cy="${round(y)}" r="${reach}"/>`
     }
   }
   const fade = (id, color, stops) =>
-    `<radialGradient id="${id}">${stops.map(([offset, opacity]) => `<stop offset="${offset}" stop-color="${hex(color)}" stop-opacity="${opacity}"/>`).join('')}</radialGradient>`
+    `<radialGradient id="${id}">${stops.map(([offset, opacity]) => `<stop${offset ? ` offset="${tidy(offset)}"` : ''} stop-color="${hex(color)}" stop-opacity="${tidy(opacity)}"/>`).join('')}</radialGradient>`
   const glow = fade('glow', LAMP_GLOW, [
     [0, 0.36],
     [0.35, 0.24],
