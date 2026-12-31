@@ -92,6 +92,12 @@
   --st-helens-foot: calc(var(--scene) * 0.7015);
   --mt-adams-foot: calc(var(--scene) * 0.702);
   --summit: calc(var(--scene) * 0.8);
+  /*
+   * The Portland sign. The tip of its arrow is level with the top of the bridge's name (its place and
+   * the height of its line), so that the sign stands clear of the bridge.
+   */
+  --sign-width: clamp(110px, calc(var(--scene) * 0.3), 150px);
+  --sign-tip-up: calc(var(--scene) * 0.556 + 0.825rem);
   /* The part of the ridges left of the middle of the screen. */
   --ridges-shift: 0.5;
 
@@ -1153,6 +1159,8 @@
   }
 }
 .scene[data-label^='rising'] .sky-label {
+  /* Also above the stag of the Portland sign, which is 0.8 times as high as wide. */
+  --floor: calc(max(var(--summit), var(--sign-tip-up) + var(--sign-width) * 0.8) + 5px);
   --label-left: max(var(--label-at) - var(--gap) - 100%, 16px - 50vw);
   text-align: right;
 }
@@ -1252,12 +1260,11 @@
   --at-y: 0.556;
 }
 /*
- * The tip of its arrow is over the nearest roofs in the gap, on this side of the river, and the sign
+ * Its arrow points down at the nearest roofs in the gap, on this side of the river, and the sign
  * never leaves the screen.
  */
 .portland-sign {
   --tip-x: 0.838;
-  --tip-y: 0.4255;
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -1267,13 +1274,17 @@
       (var(--tip-x) - var(--ridges-shift)) * var(--scene) * 4 - var(--sign-tip-x) * 100%,
       50vw - 100% - 8px
     ),
-    calc((1 - var(--sign-tip-y)) * 100% - var(--tip-y) * var(--scene))
+    calc((1 - var(--sign-tip-y)) * 100% - var(--sign-tip-up))
   );
 }
 /* Less of the drawing fits: only the nearer end of Forest Park, and none of the smaller names. */
 @media (max-width: 1279px) {
   .landmark-more {
     display: none;
+  }
+  /* Higher up it would cover the name of Mount Hood. */
+  .scene {
+    --sign-tip-up: calc(var(--scene) * 0.4255);
   }
 }
 /* No room beside each other, so Mount St. Helens goes one line below. */
@@ -1296,7 +1307,9 @@
   }
   .portland-sign {
     --tip-x: 0.835;
-    --tip-y: 0.403;
+  }
+  .scene {
+    --sign-tip-up: calc(var(--scene) * 0.403);
   }
 }
 

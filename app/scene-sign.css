@@ -2,8 +2,8 @@
  * ---- The sign that points out Portland in the picture (components/scene/PortlandSign.tsx) ----
  *
  * It is drawn after the White Stag sign. By day one sees its painted metal and unlit
- * bulbs, and when it is dark its neon and its lights. The caller places it; the tip of its arrow is
- * the part that has to fit.
+ * bulbs, and when it is dark its neon and its lights. The caller places it and gives its width; the
+ * tip of its arrow is the part that has to fit.
  */
 .portland-sign {
   /* The tip of the arrow, as fractions of the sign's width and height. */
@@ -28,7 +28,7 @@
   --lit: calc(var(--sign-lit) * 100%);
 
   display: block;
-  width: clamp(110px, calc(var(--scene) * 0.3), 150px);
+  width: var(--sign-width);
   height: auto;
   overflow: visible;
   fill: none;
