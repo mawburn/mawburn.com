@@ -10,7 +10,7 @@
 import { isInView, placeLamps, project, SEED } from './lights.mjs'
 import { clamp, createRandom, lerp, lineNoise, smoothstep } from './noise.mjs'
 import { BANK, BRIDGE, BRIDGE_LIT, CITY, GLINT, hex, LIT, mix, RIVER } from './palette.mjs'
-import { pack, tidy } from './path.mjs'
+import { lineThrough, pack, pathThrough, tidy } from './path.mjs'
 import { across, HEIGHT, height, WIDTH } from './view.mjs'
 
 const KM = { near: 3.6, far: 10 }
@@ -325,49 +325,62 @@ const FREMONT = {
   end: 327,
 }
 /**
- * Where the road goes from the east end of the bridge, as [north, east, up]: around a bend onto
- * I-5, which runs away to the left along the bluff until streets and trees swallow it.
+ * The ramp from I-5, as [north, east, up] from the east end of the bridge: it sweeps out to the
+ * left, turns back on itself on tall columns and comes down to I-5 behind the arch. The route is
+ * OpenStreetMap's. Its height, which no map has, is judged from photos: about level with the bridge,
+ * and highest just past the bend.
  */
 const RAMP = [
-  [45.5416, -122.6785, 44],
-  [45.5426, -122.6773, 38],
-  [45.5434, -122.6766, 33.5],
-  [45.5443, -122.6763, 30],
-  [45.545, -122.6766, 28],
-  [45.546, -122.6775, 26],
-  [45.5473, -122.6785, 25],
-  [45.5488, -122.6788, 24],
-  [45.5509, -122.6786, 22],
+  [45.54088, -122.6794, 52.6],
+  [45.54179, -122.67863, 50],
+  [45.54252, -122.67804, 49],
+  [45.54276, -122.6778, 49],
+  [45.54302, -122.67745, 49.2],
+  [45.54319, -122.67714, 49.6],
+  [45.54335, -122.67674, 50.2],
+  [45.54345, -122.67641, 50.8],
+  [45.54352, -122.67595, 51.6],
+  [45.54355, -122.67555, 52.2],
+  [45.54354, -122.67508, 52.6],
+  [45.54347, -122.67462, 52.4],
+  [45.54332, -122.6741, 51.4],
+  [45.5431, -122.67361, 49.6],
+  [45.54182, -122.6723, 41.5],
+  [45.54033, -122.67112, 37.5],
 ]
-/** Trees in front of it, more and more of them, so that it sinks among them. */
-function roadside() {
-  const random = createRandom(405)
-  let d = ''
-  for (let x = 2150; x > 1930; x -= lerp(4, 11, random()) * lerp(0.6, 1.5, (x - 1930) / 220)) {
-    const wide = lerp(3, 5.5, random())
-    const up = lerp(2, 7, random() ** 1.7) * lerp(1.3, 0.75, (x - 1930) / 220)
-    d += `M${coarse(x)} 327.5q${round(wide / 2)} ${round(-2 * up)} ${round(wide)} 0z`
-  }
-  return `<path fill="${colorAt('trees', 5.4)}" d="${pack(d)}"/>`
-}
-/** The road shows in full between the middle two of these, and is gone at the outer two. */
-const ROAD_FADES = [1965, 2200, 2345, 2400]
-/** At night it would run on through the neon sign. */
-const ROAD_FADES_LIT = [2165, 2230, 2345, 2400]
+/**
+ * How much of its true reach to the left it keeps. In full, its bend would be behind the arrow of
+ * the sign.
+ */
+const RAMP_REACH = 0.84
+/** Half its width in meters. It shows only in the bend, where one looks along the road. */
+const RAMP_SIDE = 5
+/** Its columns, as [north, east, up], and the height of the land at their feet. */
+const RAMP_COLUMNS = [
+  [45.54088, -122.6794, 52.6, 11],
+  [45.54134, -122.67902, 51.4, 11],
+  [45.54179, -122.67863, 50, 11],
+  [45.54252, -122.67804, 49, 11],
+  [45.54302, -122.67745, 49.2, 15],
+  [45.54335, -122.67674, 50.2, 21],
+  [45.54354, -122.67508, 52.6, 25],
+  [45.54332, -122.6741, 51.4, 28],
+  [45.5431, -122.67361, 49.6, 30],
+  [45.54262, -122.67295, 45.7, 31],
+]
+/** The road is gone behind the hill on the right, and the ramp thins out behind the arch. */
+const ROAD_FADES = [2345, 2400]
+const RAMP_FADES = [2240, 2345]
 
-/** `trees` stand in front of the road and behind the arch. */
-function fremontBridge(colors, fades, trees = '') {
+function fremontBridge(colors) {
   const { turn, deck, top, pier, meet, span, end } = FREMONT
   const a = (turn * Math.PI) / 180
-  const at = (along, up) =>
-    point(
-      seen(
-        FREMONT.north + (along * Math.cos(a)) / (KM_NORTH * 1000),
-        FREMONT.east + (along * Math.sin(a)) / (KM_EAST * 1000),
-        up
-      )
-    )
-  const line = points => tidy(`M${points.map(p => p.map(round).join(' ')).join('L')}`)
+  const place = (along, up) => [
+    FREMONT.north + (along * Math.cos(a)) / (KM_NORTH * 1000),
+    FREMONT.east + (along * Math.sin(a)) / (KM_EAST * 1000),
+    up,
+  ]
+  const at = (along, up) => point(seen(...place(along, up)))
   const range = (from, to, steps) =>
     Array.from({ length: steps + 1 }, (_, i) => lerp(from, to, i / steps))
   /** A parabola through top and deck, a little steeper below it to reach the piers. */
@@ -375,14 +388,29 @@ function fremontBridge(colors, fades, trees = '') {
     Math.abs(m) <= meet
       ? top - (top - deck) * (m / meet) ** 2
       : lerp(deck, pier, (Math.abs(m) - meet) / (span - meet))
-  const ramp = RAMP.map(([north, east, up]) => point(seen(north, east, up)))
-  const road = [...[-520, -span, 0, span, end].map(m => at(m, deck)), ...ramp]
-  /** The road as a band that thins out along the ramp, `low` to `high` across its thickness. */
+  /** The feet of the arch are straight: between the deck and the piers it needs no places. */
+  const isBend = m => Math.abs(m) < 150 || Math.abs(m) === span
+  const road = [-520, 0, end].map(m => at(m, deck))
+  /** The road as a band, `low` to `high` across its thickness. */
   const band = (color, low, high) => {
-    const thin = ([x]) => lerp(0.3, 1, smoothstep(fades[0], fades[1], x))
-    const edge = side => road.map(([x, y]) => [x, y + side * thin([x])])
+    const edge = side => road.map(([x, y]) => [x, y + side])
     return `<path fill="${hex(color)}" d="${tidy(shape([...edge(low), ...edge(high).toReversed()]))}"/>`
   }
+  const [joint] = at(end, deck)
+  const onRamp = (north, east, up) => {
+    const [x, y] = point(seen(north, east, up))
+    return [x < joint ? lerp(joint, x, RAMP_REACH) : x, y]
+  }
+  const route = [place(end - 20, deck), ...RAMP]
+  /** The places along one edge of the ramp's surface. */
+  const rampEdge = side =>
+    route.map(([north, east, up], i) => {
+      const [from, to] = [route[Math.max(i - 1, 0)], route[Math.min(i + 1, route.length - 1)]]
+      const [n, e] = [(to[0] - from[0]) * KM_NORTH, (to[1] - from[1]) * KM_EAST]
+      const off = (side * RAMP_SIDE) / 1000 / Math.hypot(n, e)
+      return onRamp(north - (e * off) / KM_NORTH, east + (n * off) / KM_EAST, up)
+    })
+  const ramp = pathThrough([...rampEdge(-1), ...rampEdge(1).toReversed()])
   const haunch = side => [
     at(side * span, pier),
     at(side * (span + 45), pier + 17),
@@ -390,41 +418,43 @@ function fremontBridge(colors, fades, trees = '') {
     at(side * end, deck - 2),
   ]
   const hangers = range(-110, 110, 10)
-    .map(m => line([at(m, arch(m)), at(m, deck)]))
+    .map(m => lineThrough([at(m, arch(m)), at(m, deck)]))
     .join('')
-  const piers = [-span, span].map(m => line([at(m, pier), at(m, 4)])).join('')
-  // Those of the road get shorter as the bluff rises to meet it.
-  const columns = [
-    ...[-end, end, 440].map(m => [at(m, deck - 3), at(m, 4)]),
-    ...ramp.slice(0, 2).map(([x, y], i) => [
-      [x, y],
-      [x, y + 14 * 0.68 ** i],
-    ]),
-  ]
-    .map(line)
-    .join('')
+  const piers = [-span, span].map(m => lineThrough([at(m, pier), at(m, 4)])).join('')
+  const columns = [-end, end].map(m => lineThrough([at(m, deck - 3), at(m, 4)])).join('')
+  const rampColumns = RAMP_COLUMNS.map(([north, east, ...ends]) =>
+    lineThrough(ends.map(height => onRamp(north, east, height)))
+  ).join('')
   const stroke = (color, width, d) =>
     `<path stroke="${hex(color)}" stroke-width="${width}" d="${d}"/>`
-  const [from, ...stops] = fades
-  const reach = stops.at(-1) - from
-  const fade = fades
-    .map((x, i) => {
-      return `<stop offset="${round((100 * (x - from)) / reach)}%" stop-color="#fff"${i % 3 ? '' : ' stop-opacity="0"'}/>`
-    })
-    .join('')
-  return `<linearGradient id="along" gradientUnits="userSpaceOnUse" x1="${from}" x2="${from + reach}">${fade}</linearGradient>
-${mask('road', 'along')}
+  const fade = (id, [from, to]) =>
+    `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${from}" x2="${to}"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+  return `${fade('hill', ROAD_FADES)}${fade('far', RAMP_FADES)}
+${mask('road', 'hill')}${mask('ramp', 'far')}
+<defs><path id="surface" d="${ramp}"/></defs>
+<g mask="url(#ramp)" stroke-linejoin="round">
+${stroke(colors.shade, 1.3, rampColumns)}
+<use href="#surface" fill="${hex(colors.steel)}" stroke="${hex(colors.steel)}" stroke-width="2.2"/>
+<use href="#surface" y="-1" fill="${hex(colors.deck)}" stroke="${hex(colors.deck)}" stroke-width=".7"/>
+</g>
 <g mask="url(#road)">
-<path fill="none" stroke="${hex(colors.shade)}" stroke-width="1.3" d="${columns}"/>
+${stroke(colors.shade, 1.3, columns)}
 ${band(colors.steel, -1.1, 1.1)}
 ${band(colors.deck, -1.35, -0.65)}
 </g>
-${trees}
 <g fill="none" stroke-linejoin="round">
 ${stroke(colors.shade, 1.7, piers)}
 ${stroke(colors.shade, 0.5, hangers)}
-${stroke(colors.steel, 1.5, line(haunch(-1)) + line(haunch(1)))}
-${stroke(colors.steel, 2, line(range(-span, span, 24).map(m => at(m, arch(m)))))}
+${stroke(colors.steel, 1.5, lineThrough(haunch(-1)) + lineThrough(haunch(1)))}
+${stroke(
+  colors.steel,
+  2,
+  lineThrough(
+    range(-span, span, 24)
+      .filter(isBend)
+      .map(m => at(m, arch(m)))
+  )
+)}
 </g>`
 }
 
@@ -465,7 +495,7 @@ ${mask('fade', 'side', 'air')}
 <g mask="url(#fade)">
 ${paint}
 </g>
-${fremontBridge(BRIDGE, ROAD_FADES, roadside())}`
+${fremontBridge(BRIDGE)}`
 }
 
 /** The band below eye level that holds the city, so that its layers stay small. */
@@ -549,7 +579,7 @@ export function drawCity() {
   const inBand = content => svg(BAND.top, BAND.height, content)
   return {
     'portland-by-day.svg': inBand(drawLand()),
-    'fremont-bridge-lit.svg': inBand(fremontBridge(BRIDGE_LIT, ROAD_FADES_LIT)),
+    'fremont-bridge-lit.svg': inBand(fremontBridge(BRIDGE_LIT)),
     ...Object.fromEntries(
       drawLamps().map((lamps, i) => [`portland-by-day-lamps-${i + 1}.svg`, inBand(lamps)])
     ),
