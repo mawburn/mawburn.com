@@ -9,7 +9,9 @@ export type MoonState = {
   altitude: number
   /** Degrees clockwise from true north, 0..360. */
   azimuth: number
-  /** Azimuth at moonrise of the current pass, or of the next one while down. */
+  /** Moonrise of the current pass, or the next one while down, in milliseconds since 1970. */
+  riseTime: number
+  /** Azimuth at that moonrise. */
   riseAzimuth: number
   /** Azimuth at moonset of that same pass. */
   setAzimuth: number
@@ -182,6 +184,7 @@ export function moonAt(date: Date): MoonState {
     progress: (now - times[next - 1]) / (times[next] - times[next - 1]),
     altitude,
     azimuth,
+    riseTime: times[rise],
     riseAzimuth: azimuths[rise],
     setAzimuth: azimuths[rise + 1],
     transitAltitude: peaks[rise + 1],

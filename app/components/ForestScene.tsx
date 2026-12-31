@@ -11,7 +11,7 @@ import {
 
 import { airQualityLevel } from '~/utils/air-quality'
 import { compassPoint } from '~/utils/compass'
-import { describeMoon, moonAt } from '~/utils/moon'
+import { describeMoon, moonAt, type MoonState } from '~/utils/moon'
 import { formatPortlandTime, portlandDateTime } from '~/utils/portland-time'
 import { skyAt } from '~/utils/sky'
 import type { Weather } from '~/utils/weather'
@@ -25,6 +25,14 @@ import { useTreeWind } from './scene/tree-wind'
 
 function describe({ label, temperatureF }: Weather) {
   return temperatureF === null ? label : `${temperatureF}°F, ${label.toLowerCase()}`
+}
+
+/** The phase of a moon that is up; for one that is not, when it comes. */
+function moonNow(moon: MoonState) {
+  if (moon.isUp) return describeMoon(moon)
+  // To the nearest minute, as almanacs give it.
+  const rise = new Date(Math.round(moon.riseTime / 60_000) * 60_000)
+  return `Moon rises ${formatPortlandTime(rise)}`
 }
 
 const AQI_COLORS: Record<string, string> = {
@@ -97,7 +105,7 @@ export function ForestScene({ weather, airQuality, children }: ForestSceneProps)
 
   const heavens = useMemo(() => now && { sky: skyAt(now), moon: moonAt(now) }, [now])
   useHomeLights(ref, heavens !== null && !heavens.sky.isDay && !paused && onScreen)
-  const moonInWords = heavens && !heavens.sky.isDay ? describeMoon(heavens.moon) : null
+  const moonInWords = heavens && !heavens.sky.isDay ? moonNow(heavens.moon) : null
 
   useLayoutEffect(() => {
     const el = ref.current

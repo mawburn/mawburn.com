@@ -99,6 +99,18 @@ describe('moonAt', () => {
     expect(around(moonAt(at(time)).phase, phase, 1)).toBeLessThan(0.001)
   })
 
+  it.each([
+    // Down before the 1:11 AM moonrise of 31 December in Portland, up after it, and down after
+    // the 11:51 AM moonset, when the next one is on the following day.
+    ['the next one before it', '2026-12-31T05:20', false, '2026-12-31T09:11'],
+    ['the last one while up', '2026-12-31T10:30', true, '2026-12-31T09:11'],
+    ['the one of the next day after moonset', '2027-01-01T04:00', false, '2027-01-01T10:21'],
+  ])('gives the time of moonrise: %s', (_, time, isUp, rise) => {
+    const moon = moonAt(at(time))
+    expect(moon.isUp).toBe(isUp)
+    expect(Math.abs(moon.riseTime - at(rise).getTime())).toBeLessThan(2 * MINUTE)
+  })
+
   it('gives the azimuth of moonrise for the current or next pass', () => {
     // celnav: azimuth 48.77 at the 18:12 moonrise.
     for (const time of ['2027-03-15T14:00', '2027-03-16T01:00']) {
