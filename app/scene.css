@@ -1194,11 +1194,11 @@
     calc(100% + 1px - var(--foot))
   );
 }
-/* Beside the name of Mount St. Helens, which would cover it. */
+/* It is farther away than Mount St. Helens, so its name is always higher and more to the left. */
 .place-name.mt-rainier {
   transform: translate(
-    calc(50vw + var(--st-helens-x) - 63px - 100%),
-    calc(100% + 1px - var(--foot))
+    calc(50vw + var(--st-helens-x) - 53px - 100%),
+    calc(100% - 5px - var(--foot))
   );
 }
 /* Out of view to the right, so it stands at that edge, just above the crest. */
@@ -1241,7 +1241,8 @@
   margin-bottom: -0.35em;
   --tilt: -1.3deg;
 }
-/* The two farthest and smallest: as small as text stays readable. */
+/* The farthest and smallest: as small as text stays readable. */
+.mt-rainier.place-name,
 .vancouver,
 .willamette {
   font-size: 0.625rem;
@@ -1275,13 +1276,13 @@
     display: none;
   }
 }
-/* No room beside Mount St. Helens, so one line below its name. */
-@media (max-width: 920px) {
+/* No room beside each other, so Mount St. Helens goes one line below. */
+@media (max-width: 640px) {
   .place-name.mt-rainier {
-    transform: translate(
-      max(12px, 50vw + var(--x) - 50%),
-      calc(200% + 8px - var(--st-helens-foot))
-    );
+    transform: translate(max(12px, 50vw + var(--x) - 50%), calc(100% - 3px - var(--foot)));
+  }
+  .place-name.st-helens {
+    transform: translate(max(28px, 50vw + var(--x) - 50%), calc(200% - 1px - var(--foot)));
   }
 }
 @media (max-width: 860px) {

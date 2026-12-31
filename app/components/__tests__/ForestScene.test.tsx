@@ -318,7 +318,7 @@ describe('ForestScene', () => {
     container.innerHTML = html
     container.querySelectorAll('[aria-hidden]').forEach(hidden => hidden.remove())
     expect(container).toHaveTextContent(
-      'In view: Mount Rainier, Mount St. Helens, Mount Adams, Forest Park, Portland, Vancouver, WA, Willamette and Fremont Bridge. Out of view to the right: Mount Hood'
+      'In view: Mt Rainier, Mt St. Helens, Mt Adams, Forest Park, Portland, Vancouver, WA, Willamette and Fremont Bridge. Out of view to the right: Mt Hood'
     )
   })
 

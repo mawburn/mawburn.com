@@ -137,11 +137,11 @@ export function PlaceNames() {
     <>
       <p>
         <span className="sr-only">In view: </span>
-        <span className="place-name mt-rainier">Mount Rainier</span>
+        <span className="place-name mt-rainier">Mt Rainier</span>
         <span className="sr-only">, </span>
-        <span className="place-name st-helens">Mount St. Helens</span>
+        <span className="place-name st-helens">Mt St. Helens</span>
         <span className="sr-only">, </span>
-        <span className="place-name mt-adams">Mount Adams</span>
+        <span className="place-name mt-adams">Mt Adams</span>
         <span className="sr-only">, </span>
         <span className="place-name landmark forest-park">Forest Park</span>
         <span className="sr-only">, Portland</span>
@@ -155,7 +155,7 @@ export function PlaceNames() {
         </span>
         <span className="sr-only">. Out of view to the right: </span>
         <span className="place-name mt-hood">
-          Mount Hood
+          Mt Hood
           <svg viewBox="0 0 20 10" aria-hidden="true">
             <path d="M1 5H18M14 1L18 5L14 9" />
           </svg>
