@@ -92,6 +92,12 @@
   --st-helens-foot: calc(var(--scene) * 0.7015);
   --mt-adams-foot: calc(var(--scene) * 0.702);
   --summit: calc(var(--scene) * 0.8);
+  /*
+   * The Portland sign. The tip of its arrow is level with the top of the bridge's name (its place and
+   * the height of its line), so that the sign stands clear of the bridge.
+   */
+  --sign-width: clamp(110px, calc(var(--scene) * 0.3), 150px);
+  --sign-tip-up: calc(var(--scene) * 0.556 + 0.825rem);
   /* The part of the ridges left of the middle of the screen. */
   --ridges-shift: 0.5;
 
@@ -1153,6 +1159,8 @@
   }
 }
 .scene[data-label^='rising'] .sky-label {
+  /* Also above the stag of the Portland sign, which is 0.8 times as high as wide. */
+  --floor: calc(max(var(--summit), var(--sign-tip-up) + var(--sign-width) * 0.8) + 5px);
   --label-left: max(var(--label-at) - var(--gap) - 100%, 16px - 50vw);
   text-align: right;
 }
@@ -1194,11 +1202,11 @@
     calc(100% + 1px - var(--foot))
   );
 }
-/* Beside the name of Mount St. Helens, which would cover it. */
+/* It is farther away than Mount St. Helens, so its name is always higher and more to the left. */
 .place-name.mt-rainier {
   transform: translate(
-    calc(50vw + var(--st-helens-x) - 63px - 100%),
-    calc(100% + 1px - var(--foot))
+    calc(50vw + var(--st-helens-x) - 53px - 100%),
+    calc(100% - 5px - var(--foot))
   );
 }
 /* Out of view to the right, so it stands at that edge, just above the crest. */
@@ -1241,7 +1249,8 @@
   margin-bottom: -0.35em;
   --tilt: -1.3deg;
 }
-/* The two farthest and smallest: as small as text stays readable. */
+/* The farthest and smallest: as small as text stays readable. */
+.mt-rainier.place-name,
 .vancouver,
 .willamette {
   font-size: 0.625rem;
@@ -1251,12 +1260,11 @@
   --at-y: 0.556;
 }
 /*
- * The tip of its arrow is over the nearest roofs in the gap, on this side of the river, and the sign
+ * Its arrow points down at the nearest roofs in the gap, on this side of the river, and the sign
  * never leaves the screen.
  */
 .portland-sign {
   --tip-x: 0.838;
-  --tip-y: 0.4255;
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -1266,7 +1274,7 @@
       (var(--tip-x) - var(--ridges-shift)) * var(--scene) * 4 - var(--sign-tip-x) * 100%,
       50vw - 100% - 8px
     ),
-    calc((1 - var(--sign-tip-y)) * 100% - var(--tip-y) * var(--scene))
+    calc((1 - var(--sign-tip-y)) * 100% - var(--sign-tip-up))
   );
 }
 /* Less of the drawing fits: only the nearer end of Forest Park, and none of the smaller names. */
@@ -1274,14 +1282,18 @@
   .landmark-more {
     display: none;
   }
+  /* Higher up it would cover the name of Mount Hood. */
+  .scene {
+    --sign-tip-up: calc(var(--scene) * 0.4255);
+  }
 }
-/* No room beside Mount St. Helens, so one line below its name. */
-@media (max-width: 920px) {
+/* No room beside each other, so Mount St. Helens goes one line below. */
+@media (max-width: 640px) {
   .place-name.mt-rainier {
-    transform: translate(
-      max(12px, 50vw + var(--x) - 50%),
-      calc(200% + 8px - var(--st-helens-foot))
-    );
+    transform: translate(max(12px, 50vw + var(--x) - 50%), calc(100% - 3px - var(--foot)));
+  }
+  .place-name.st-helens {
+    transform: translate(max(28px, 50vw + var(--x) - 50%), calc(200% - 1px - var(--foot)));
   }
 }
 @media (max-width: 860px) {
@@ -1295,7 +1307,9 @@
   }
   .portland-sign {
     --tip-x: 0.835;
-    --tip-y: 0.403;
+  }
+  .scene {
+    --sign-tip-up: calc(var(--scene) * 0.403);
   }
 }
 

@@ -51,18 +51,29 @@ export function pack(d) {
   return tidy(packed)
 }
 
-/** The closed outline through these places. */
-export function pathThrough(points) {
+/** Straight steps through these places. */
+function trace(points, hasUprights) {
   let d = ''
   let before
   let command
   for (const at of points.map(point => point.map(round))) {
     if (String(at) === String(before)) continue
     const short = before && step(before, at)
-    const next = short ? 'l' : before ? 'L' : 'M'
-    d += `${next === command ? ' ' : next}${short ?? at.join(' ')}`
+    let next = short ? 'l' : before ? 'L' : 'M'
+    let to = short ?? at.join(' ')
+    if (hasUprights && at[0] === before?.[0]) {
+      next = short ? 'v' : 'V'
+      to = to.split(' ')[1]
+    }
+    d += `${next === command ? ' ' : next}${to}`
     before = at
     command = next
   }
-  return `${tidy(d)}z`
+  return tidy(d)
 }
+
+/** The closed outline through these places. */
+export const pathThrough = points => `${trace(points, false)}z`
+
+/** The open line through these places, with a shorter command for steps straight up or down. */
+export const lineThrough = points => trace(points, true)
