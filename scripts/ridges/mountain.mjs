@@ -10,6 +10,7 @@
  */
 import { clamp, createRandom, lerp, lineNoise } from './noise.mjs'
 import { hex, MOUNTAIN } from './palette.mjs'
+import { pathThrough } from './path.mjs'
 
 const WIDTH = 1360
 const HEIGHT = 264
@@ -208,12 +209,11 @@ const silhouetteOf = mountain =>
     [WIDTH, BOTTOM],
   ])
 
+/** The height at which the slopes of a mountain behind another one have faded out. */
+const FADED = 0.15
 /** What shows of a mountain behind another one: neither that one's shape nor the lower slopes. */
-const showing = ({ mountain, right }) => `<defs>
-<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${py(0.4)}" y2="${py(0.15)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-<mask id="showing" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${BOTTOM}"><rect width="100%" height="100%" fill="url(#fade)"/><path transform="translate(${round(right * WIDTH)})" d="${silhouetteOf(mountain)}"/></mask>
-</defs>
-`
+const showing = ({ mountain, right }, silhouette = silhouetteOf(mountain)) =>
+  `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${py(0.4)}" y2="${py(FADED)}"><stop stop-color="#fff"/><stop offset="1"/></linearGradient><mask id="showing" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${BOTTOM}"><path fill="url(#fade)" d="M0 0H${WIDTH}V${BOTTOM}H0z"/><path transform="translate(${round(right * WIDTH)})" d="${silhouette}"/></mask>`
 
 /** `sun` is -1 with the light on the left and 1 with the light on the right. */
 function draw(mountain, sun) {
@@ -255,9 +255,18 @@ function drawShape({ outline: heights, behind }) {
     const x = i / (heights.length - 1)
     return [px(x), py(runOut(up / 1000, x))]
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${BOTTOM}" width="${WIDTH}" height="${BOTTOM}">
-${behind ? showing(behind) : ''}<path${behind ? ' mask="url(#showing)"' : ''} d="${pathOf([[0, BOTTOM], ...points, [WIDTH, BOTTOM]])}"/>
-</svg>
+  let content = `<path d="${pathThrough([[0, BOTTOM], ...points, [WIDTH, BOTTOM]])}"/>`
+  if (behind) {
+    // Only as much of both outlines as shows. The ends of what is left are out of sight as well.
+    const from = points.findIndex(([, y]) => y < py(FADED)) - 1
+    const to = points.findLastIndex(([, y]) => y < py(FADED)) + 1
+    const shown = points.slice(from, to + 1)
+    const nearer = shapeOf(behind.mountain).outline.map(([x, up]) => [px(x), py(up)])
+    const end = nearer.findIndex(([x]) => x + round(behind.right * WIDTH) > points[to][0])
+    const hidden = [...nearer.slice(0, end + 1), [nearer[end][0], BOTTOM]]
+    content = `${showing(behind, pathThrough(hidden))}<path mask="url(#showing)" d="${pathThrough(shown)}"/>`
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${BOTTOM}" width="${WIDTH}" height="${BOTTOM}">${content}</svg>
 `
 }
 
@@ -287,7 +296,7 @@ function skylineOf(mountain) {
     points.map(([x, up]) => [px(x), py(up)]),
     3
   )
-  return `M${line.map(point => point.map(Math.round).join(' ')).join('L')}`
+  return pathThrough(line.map(point => point.map(Math.round))).slice(0, -1)
 }
 
 export const drawSkylines = () => ({

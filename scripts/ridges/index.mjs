@@ -10,6 +10,7 @@
  * palette.mjs holds every color, view.mjs the real skylines, forest.mjs the hills and trees,
  * wind.mjs the trees that sway, mountain.mjs the far mountains, lights.mjs the city by
  * night, city.mjs the city by day, fog.mjs the fog, clouds.mjs the clouds, weather.mjs rain and snow.
+ * path.mjs writes the paths of the files that stay SVG.
  * It also prints the color tokens to copy into app/app.css after a palette change.
  */
 import { mkdir, stat, writeFile } from 'node:fs/promises'

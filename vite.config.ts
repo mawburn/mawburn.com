@@ -24,27 +24,6 @@ export default defineConfig({
     },
     rollupOptions: {
       output: {
-        manualChunks: id => {
-          if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom')) {
-              return 'react-vendor'
-            }
-            if (id.includes('markdown-it')) {
-              return 'markdown'
-            }
-            return 'vendor'
-          }
-          // Route-based splitting for better caching
-          if (id.includes('routes/blog.tsx')) {
-            return 'blog-list'
-          }
-          if (id.includes('routes/blog.post.')) {
-            return 'blog-post'
-          }
-          if (id.includes('routes/home.')) {
-            return 'home'
-          }
-        },
         assetFileNames: assetInfo => {
           if (!assetInfo.names?.[0]) return `assets/[name]-[hash].[ext]`
           const name = assetInfo.names[0]

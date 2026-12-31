@@ -210,10 +210,31 @@ describe('ForestScene', () => {
   })
 
   it('names the new moon although there is none to see', async () => {
-    vi.setSystemTime(new Date('2026-12-09T06:00:00Z'))
+    // Ten minutes after sunset, just before the moon sets too.
+    vi.setSystemTime(new Date('2026-12-10T00:38:00Z'))
     render(<Scene>words</Scene>)
     await advance()
     expect(screen.getByText('New moon')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['before moonrise', '2026-12-31T05:20:00Z', /^Moon rises 1:11\sAM$/],
+    ['while it is up', '2026-12-31T10:30:00Z', /^Last quarter moon$/],
+    ['after moonset, on the following day', '2027-01-01T04:00:00Z', /^Moon rises 2:21\sAM$/],
+    ['after sunrise', '2026-12-09T06:00:00Z', /^Moon rises 8:43\sAM$/],
+  ])('says at night when a moon that is down comes up: %s', async (_, now, words) => {
+    vi.setSystemTime(new Date(now))
+    render(<Scene>words</Scene>)
+    await advance()
+    expect(document.querySelector('.moon-phase')).toHaveTextContent(words)
+  })
+
+  it('says nothing of a moon that is down by day', async () => {
+    // 1 PM, after moonset.
+    vi.setSystemTime(new Date('2026-12-31T21:00:00Z'))
+    render(<Scene>words</Scene>)
+    await advance()
+    expect(document.querySelector('.moon-phase')).not.toBeInTheDocument()
   })
 
   it('rests in a hidden tab and catches up when it comes back', async () => {

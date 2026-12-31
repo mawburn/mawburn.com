@@ -35,13 +35,20 @@ function Mountain({ name }: { name: string }) {
 }
 
 /**
- * The steady lamps, over them the layers that twinkle (see scripts/ridges/lights.mjs), and the homes
- * whose lights home-lights.ts turns on and off.
+ * The steady lamps, over them the Fremont Bridge (see scripts/ridges/city.mjs), the layers that
+ * twinkle (see scripts/ridges/lights.mjs), and the homes whose lights home-lights.ts turns on and off.
  */
 function CityLights() {
   return (
     <div className="city">
       <img src="/images/ridges/portland-lights.svg" width={2560} height={640} alt="" />
+      <img
+        className="bridge-lit"
+        src="/images/ridges/fremont-bridge-lit.svg"
+        width={2560}
+        height={208}
+        alt=""
+      />
       {[1, 2, 3, 4].map(n => (
         <img
           key={n}

@@ -216,6 +216,12 @@ export const BRIDGE = {
   deck: [0.93, 0.012, 100],
   shade: [0.58, 0.036, 232],
 }
+/** After dark: white floodlights on the steel, warm lamps along the road. */
+export const BRIDGE_LIT = {
+  steel: [0.93, 0.016, 240],
+  deck: [0.84, 0.075, 82],
+  shade: [0.68, 0.03, 250],
+}
 /** Lamps on dark days, and the sun on windows. */
 export const LIT = [0.93, 0.11, 84]
 export const GLINT = [0.995, 0.02, 95]

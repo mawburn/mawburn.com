@@ -11,14 +11,7 @@ import sharp from 'sharp'
 import { COLORS, hex, SKIES } from './ridges/palette.mjs'
 
 const sky = SKIES.gold
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="${hex(sky[3][1])}"/>
-    <stop offset="1" stop-color="${hex(sky[0][1])}"/>
-  </linearGradient>
-  <circle cx="16" cy="16" r="15.5" fill="url(#sun)"/>
-  <path fill="${hex(COLORS.ground)}" d="M16 3.5 20.5 10.5H18.7L23 17H20.7L25.5 24H17.6V25.7Q23 25.9 27.7 26.2A15.5 15.5 0 0 1 4.3 26.2Q9 25.9 14.4 25.7V24H6.5L11.3 17H9L13.3 10.5H11.5Z"/>
-</svg>
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><linearGradient id="sun" x2="0" y2="1"><stop stop-color="${hex(sky[3][1])}"/><stop offset="1" stop-color="${hex(sky[0][1])}"/></linearGradient><circle cx="16" cy="16" r="15.5" fill="url(#sun)"/><path fill="${hex(COLORS.ground)}" d="M16 3.5l4.5 7H18.7L23 17H20.7L25.5 24H17.6v1.7q5.4.2 10.1.5A15.5 15.5 0 0 1 4.3 26.2q4.7-.3 10.1-.5V24H6.5L11.3 17H9l4.3-6.5H11.5z"/></svg>
 `
 
 const SIZES = [16, 32, 48]

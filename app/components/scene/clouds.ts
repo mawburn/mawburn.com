@@ -63,10 +63,13 @@ export function cloudDrift(weather: Pick<Weather, 'windMph' | 'windFrom'> | null
 export const rainSlant = (weather: Weather | null) =>
   Math.round(Math.max(-9, Math.min(9, cloudDrift(weather).across * -4.5)) * 10) / 10
 
-const LOOPS_AHEAD = 1000
 const MOVING = '.cloud-copy, .fog'
 
-/** Clouds and fog. Through the playback rate, because a new duration would make them jump. */
+/**
+ * Clouds and fog. Through the playback rate, because a new duration would make them jump, and
+ * leftwards or closer by direction: browsers run an endless animation with a negative rate on the
+ * main thread, which then updates the whole picture 60 times a second.
+ */
 export function useCloudDrift(ref: RefObject<HTMLElement | null>, weather: Weather | null) {
   const { across, away } = cloudDrift(weather)
 
@@ -78,11 +81,17 @@ export function useCloudDrift(ref: RefObject<HTMLElement | null>, weather: Weath
       for (const animation of element.getAnimations?.() ?? []) {
         if (!('animationName' in animation)) continue
         const pace = animation.animationName === 'recede' ? away : across
-        // Backwards it would end where it began, so first go some whole loops ahead.
-        const loop = Number(animation.effect?.getTiming().duration)
-        const time = Number(animation.currentTime)
-        if (pace < 0 && time < loop * LOOPS_AHEAD) animation.currentTime = time + loop * LOOPS_AHEAD
-        animation.updatePlaybackRate(pace)
+        const direction = pace < 0 ? 'reverse' : 'normal'
+        const timing = animation.effect?.getTiming()
+        if (timing && timing.direction !== direction) {
+          // Turned around, the same place is as far from the other end of the loop. The time must not
+          // be negative, because then the animation has not started, even with a negative delay.
+          const loop = Number(timing.duration)
+          const mirrored = 2 * (timing.delay ?? 0) - Number(animation.currentTime)
+          animation.effect?.updateTiming({ direction })
+          animation.currentTime = (mirrored % loop) + loop
+        }
+        animation.updatePlaybackRate(Math.abs(pace))
       }
     }
     scene.querySelectorAll(MOVING).forEach(setPace)
